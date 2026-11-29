@@ -1,0 +1,39 @@
+name: Email scheduler
+
+# Every 15 minutes, asks stepq.in to queue the member emails that are due (welcome, Pro,
+# weekly summary, nudges…) and send queued mail. Uses the same CRON_SECRET as the push
+# scheduler and does nothing until it is set. The server itself also waits for
+# LIFECYCLE_EMAILS=on on Vercel before queueing anything.
+#
+# "Run workflow" with test addresses sends one sample of every member email to them instead.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_to:
+        description: 'Send every email as a test to these addresses (comma-separated, up to 5). Leave empty for a normal run.'
+        required: false
+        default: ''
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /api/cron/email
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://stepq.in' }}
+          TEST_TO: ${{ inputs.test_to }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET not set; skipping."; exit 0; fi
+          URL="$SITE_URL/api/cron/email"
+          if [ -n "$TEST_TO" ]; then
+            URL="$URL?test=$(jq -rn --arg v "$TEST_TO" '$v|@uri')"
+            curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$URL"
+            # Send the rest of the batch (the sender takes up to 40 a call).
+            for i in 1 2; do sleep 5; curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/email"; done
+          else
+            curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$URL"
+          fi

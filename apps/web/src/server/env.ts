@@ -29,6 +29,14 @@ export const env = {
   firebaseServiceAccount: () => read('FIREBASE_SERVICE_ACCOUNT'),
   /** Shared secret the scheduler sends as `Authorization: Bearer …` to /api/cron/push. */
   cronSecret: () => read('CRON_SECRET'),
+  /**
+   * 'on' lets /api/cron/email queue the automatic member emails (welcome, Pro, weekly summary,
+   * nudges…). Anything else: the job does nothing. Account emails sent from a request (parent
+   * consent) do not depend on it.
+   */
+  lifecycleEmails: () => read('LIFECYCLE_EMAILS'),
+  /** Where email buttons send members: a page that opens the app or its store listing. */
+  appUrl: () => read('APP_URL', read('SITE_URL', 'https://stepq.in')).replace(/\/+$/, ''),
   smtp: () => ({
     host: read('SMTP_HOST'),
     port: Number(read('SMTP_PORT', '465')),

@@ -1,3 +1,4 @@
 authConfirmSignup	Confirm your email for StepQ
 authResetPassword	Reset your StepQ password
 authEmailChange	Confirm your new email for StepQ
+passwordChanged	Your StepQ password was changed

@@ -64,22 +64,18 @@ const entries: { [K in LifecycleTemplateName]: Omit<CatalogEntry<K>, 'name'> } =
   passwordChanged: {
     category: 'account',
     kind: 'transactional',
-    sender: 'stepq',
-    trigger: 'auth.users.encrypted_password changes (or Supabase "Password changed" notification)',
+    sender: 'supabase',
+    trigger: 'Password changed (Supabase Auth security notification "Password changed")',
     timing: 'Immediately',
     skipIf: [],
     minors: true,
-    sample: {
-      firstName: 'Riya',
-      changedAtIst: '28 Nov 2026, 9:41 pm IST',
-      resetUrl: 'https://stepq.in/app/forgot-password',
-    },
+    sample: {},
   },
   accountDeleted: {
     category: 'account',
     kind: 'transactional',
     sender: 'stepq',
-    trigger: 'app.delete_my_account() writes app.deleted_accounts',
+    trigger: 'New row in app.deleted_accounts (written by app.delete_my_account())',
     timing: 'Immediately (email is read from app.deleted_accounts, the profile is gone)',
     skipIf: [],
     minors: true,
@@ -201,7 +197,11 @@ const entries: { [K in LifecycleTemplateName]: Omit<CatalogEntry<K>, 'name'> } =
     preference: 'social',
     trigger: 'app.friendships pending for 24 h and addressee has not opened the app',
     timing: 'At most one a day (a digest, not one per request)',
-    skipIf: ['Request accepted or declined', 'Opened the app since', 'Under 18'],
+    skipIf: [
+      'Request accepted or declined',
+      'Another friend-request email in the last 20 h',
+      'Under 18',
+    ],
     minors: false,
     sample: {
       firstName: 'Riya',
@@ -218,9 +218,8 @@ const entries: { [K in LifecycleTemplateName]: Omit<CatalogEntry<K>, 'name'> } =
     sender: 'stepq',
     preference: 'challenges',
     trigger: 'A challenge the member joined (app.challenge_entries) closes',
-    timing:
-      'Morning after it closes, 9:00 am IST. Winners always get it (reward claim is transactional)',
-    skipIf: ['Under 18 (unless they won: then send as transactional)'],
+    timing: 'Morning after it closes, 9:00–12:00 IST',
+    skipIf: ['No steps in the challenge', 'Under 18'],
     minors: false,
     sample: {
       firstName: 'Riya',

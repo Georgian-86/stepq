@@ -1,4 +1,5 @@
 import { Layout } from '../Layout';
+import { SUPABASE } from './auth';
 import { Body, Button1, Callout, H, MemberFooter, Signoff, Small } from './ui';
 
 /**
@@ -11,7 +12,11 @@ type Base = { siteUrl: string };
 // ---------------------------------------------------------------------------------------------
 // Password changed (security notice)
 // ---------------------------------------------------------------------------------------------
-export type PasswordChangedProps = { firstName: string; changedAtIst: string; resetUrl: string };
+/**
+ * Sent by Supabase Auth ("Password changed" security notification), so every prop is optional:
+ * without them it reads well with Supabase's {{ .Email }} and no button.
+ */
+export type PasswordChangedProps = { firstName?: string; changedAtIst?: string; resetUrl?: string };
 export const passwordChangedSubject = () => 'Your StepQ password was changed';
 export function PasswordChanged(p: PasswordChangedProps & Base) {
   return (
@@ -21,14 +26,19 @@ export function PasswordChanged(p: PasswordChangedProps & Base) {
       footer={<MemberFooter kind="transactional" siteUrl={p.siteUrl} />}
     >
       <H>Your password was changed</H>
-      <Body>{`Hi ${p.firstName}, the password for your StepQ account was changed on ${p.changedAtIst}.`}</Body>
+      <Body>
+        {p.firstName && p.changedAtIst
+          ? `Hi ${p.firstName}, the password for your StepQ account was changed on ${p.changedAtIst}.`
+          : `The password for your StepQ account (${SUPABASE.email}) was just changed.`}
+      </Body>
       <Callout tone="mint" title="Was this you?">
         Then you are all set. There is nothing else to do.
       </Callout>
       <Body>
-        If you did not change it, reset your password now. This signs you out everywhere else.
+        If you did not change it, reset your password now: open StepQ, tap Log in, then Forgot
+        password. Then write to connect@stepq.in so we can check your account.
       </Body>
-      <Button1 href={p.resetUrl}>Reset my password</Button1>
+      {p.resetUrl ? <Button1 href={p.resetUrl}>Reset my password</Button1> : null}
       <Small>StepQ will never ask for your password by email, call or message.</Small>
     </Layout>
   );
