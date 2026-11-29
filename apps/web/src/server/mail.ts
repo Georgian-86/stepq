@@ -9,8 +9,16 @@ export type MailInput = {
   template: TemplateName;
   props: object;
   replyTo?: string;
+  /** Extra headers, e.g. List-Unsubscribe on lifecycle mail. */
+  headers?: Record<string, string>;
 };
-export type OutgoingMail = Rendered & { to: string; replyTo?: string };
+export type OutgoingMail = Rendered & {
+  to: string;
+  /** Template name, sent to Resend as a tag for per-email stats. */
+  template?: string;
+  replyTo?: string;
+  headers?: Record<string, string>;
+};
 export type MailTransport = (mail: OutgoingMail) => Promise<void>;
 
 export const MAX_ATTEMPTS = 6;
@@ -21,12 +29,20 @@ const RETRY_BASE_MIN = 5;
 const STALE_SENDING = '5 minutes';
 
 /** Queues a mail in the caller's transaction, so it exists only if the request's writes commit. */
-export async function queueMail(c: Client, mail: MailInput): Promise<void> {
-  await c.query(
-    `insert into stepq.mail (to_addr, subject, template, props, reply_to)
-     values ($1, $2, $3, $4, $5)`,
-    [mail.to, mail.subject, mail.template, JSON.stringify(mail.props), mail.replyTo ?? null],
+export async function queueMail(c: Client, mail: MailInput): Promise<string> {
+  const { rows } = await c.query<{ id: string }>(
+    `insert into stepq.mail (to_addr, subject, template, props, reply_to, headers)
+     values ($1, $2, $3, $4, $5, $6) returning id`,
+    [
+      mail.to,
+      mail.subject,
+      mail.template,
+      JSON.stringify(mail.props),
+      mail.replyTo ?? null,
+      mail.headers ? JSON.stringify(mail.headers) : null,
+    ],
   );
+  return rows[0]!.id;
 }
 
 let override: MailTransport | null | undefined;
@@ -45,18 +61,27 @@ export function getMailTransport(): MailTransport | null {
   const key = env.resendApiKey();
   if (key) {
     return async (mail) => {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from,
-          to: mail.to,
-          subject: mail.subject,
-          html: mail.html,
-          text: mail.text,
-          ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
-        }),
-      });
+      // Resend allows a few requests a second; on 429, wait a moment and try once more.
+      const post = () =>
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from,
+            to: mail.to,
+            subject: mail.subject,
+            html: mail.html,
+            text: mail.text,
+            ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+            ...(mail.headers ? { headers: mail.headers } : {}),
+            ...(mail.template ? { tags: [{ name: 'template', value: mail.template }] } : {}),
+          }),
+        });
+      let res = await post();
+      if (res.status === 429) {
+        await new Promise((r) => setTimeout(r, 1100));
+        res = await post();
+      }
       if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
     };
   }
@@ -76,6 +101,7 @@ export function getMailTransport(): MailTransport | null {
         html: mail.html,
         text: mail.text,
         ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
+        ...(mail.headers ? { headers: mail.headers } : {}),
       });
     };
   }
@@ -89,6 +115,7 @@ type MailRow = {
   template: TemplateName;
   props: object;
   reply_to: string | null;
+  headers: Record<string, string> | null;
   attempts: number;
 };
 
@@ -112,7 +139,7 @@ export async function deliverPendingMail(limit = 10): Promise<number> {
              or (status = 'sending' and updated_at < now() - interval '${STALE_SENDING}'))
            and created_at > now() - interval '${MAX_AGE}'
          order by id limit 1 for update skip locked)
-       returning id, to_addr, subject, template, props, reply_to, attempts`,
+       returning id, to_addr, subject, template, props, reply_to, headers, attempts`,
     );
     const mail = rows[0];
     if (!mail) break;
@@ -122,7 +149,9 @@ export async function deliverPendingMail(limit = 10): Promise<number> {
         ...rendered,
         subject: mail.subject || rendered.subject,
         to: mail.to_addr,
+        template: mail.template,
         ...(mail.reply_to ? { replyTo: mail.reply_to } : {}),
+        ...(mail.headers ? { headers: mail.headers } : {}),
       });
       await query(
         `update stepq.mail set status = 'sent', sent_at = now(), updated_at = now() where id = $1`,

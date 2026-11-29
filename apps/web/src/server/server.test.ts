@@ -20,6 +20,7 @@ process.env.MAIL_TRANSPORT = '';
 const { closeDb, query } = await import('./db');
 const { handleCall } = await import('./http');
 const { deliverPendingMail, setMailTransport, MAX_ATTEMPTS } = await import('./mail');
+const { runLifecycleEmails } = await import('./email/lifecycle');
 const { signToken } = await import('./signedToken');
 const { GET: resumeGET } = await import('../app/api/resume/route');
 const { GET: statsGET } = await import('../app/api/public/stats/route');
@@ -1118,6 +1119,12 @@ describe.skipIf(!url)('API on Postgres', () => {
         [teen],
       );
       expect(rows.map((r) => r.purpose)).toEqual(['parental']);
+      // The parent gets one copy of their consent, however often they press the button.
+      const mail = await query<{ to_addr: string; props: { childName: string } }>(
+        `select to_addr, props from stepq.mail where template = 'parentConsentGranted'`,
+      );
+      expect(mail.rows).toHaveLength(1);
+      expect(mail.rows[0]!.props.childName).toBe('Aarav');
     });
 
     it("admins read parents' answers on the dashboard, without the link's hash", async () => {
@@ -1174,6 +1181,285 @@ describe.skipIf(!url)('API on Postgres', () => {
       );
       expect((await api('describeParentConsent', { token })).body.error.code).toBe('not-found');
       expect((await answer(token, 'grant')).body.error.code).toBe('not-found');
+    });
+  });
+  describe('member emails (lifecycle)', () => {
+    const old = '00000000-0000-0000-0000-0000000000e1';
+    const fresh = '00000000-0000-0000-0000-0000000000e2';
+    const teen = '00000000-0000-0000-0000-0000000000e3';
+    const quiet = '00000000-0000-0000-0000-0000000000e4';
+    /** The most recent Monday, 8:30 am India time (03:00 UTC), as the job's clock. */
+    const monday = () => {
+      const d = new Date();
+      d.setUTCHours(3, 0, 0, 0);
+      while (d.getUTCDay() !== 1 || d > new Date()) d.setUTCDate(d.getUTCDate() - 1);
+      return d;
+    };
+    const mails = async (template: string) =>
+      (
+        await query<{ to_addr: string; props: any; headers: Record<string, string> | null }>(
+          'select to_addr, props, headers from stepq.mail where template = $1 order by id',
+          [template],
+        )
+      ).rows;
+    const addUser = async (id: string, email: string, extra = '') => {
+      await query(`insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())`, [
+        id,
+        email,
+      ]);
+      await query(
+        `insert into app.profiles (id, display_name, username, birthdate, created_at${extra ? ', ' + extra.split('=')[0] : ''})
+         values ($1, $2, $3, $4, ${extra ? "now() - interval '30 days', " + extra.split('=')[1] : "now() - interval '30 days'"})`,
+        [id, `${email.split('@')[0]} Test`, email.split('@')[0], '1995-01-01'],
+      );
+    };
+
+    beforeAll(async () => {
+      // The columns the email job reads, as in stepq-app's migrations.
+      await query(`
+        create schema if not exists auth;
+        create table if not exists auth.users (
+          instance_id uuid, id uuid primary key, aud text, role text, email text,
+          encrypted_password text, email_confirmed_at timestamptz, raw_app_meta_data jsonb,
+          raw_user_meta_data jsonb, created_at timestamptz, updated_at timestamptz,
+          confirmation_token text, recovery_token text, email_change_token_new text,
+          email_change text);
+        create schema if not exists app;
+        create table if not exists app.profiles (id uuid primary key, display_name text not null, birthdate date);
+        alter table app.profiles add column if not exists username text,
+          add column if not exists daily_goal integer not null default 8000,
+          add column if not exists plan text not null default 'free',
+          add column if not exists created_at timestamptz not null default now(),
+          add column if not exists qrun_host boolean not null default false,
+          add column if not exists pro_since timestamptz,
+          add column if not exists pro_source text;
+        create table if not exists app.parental_consents (
+          child_id uuid primary key references app.profiles (id) on delete cascade,
+          parent_name text not null, parent_email text not null, token_hash text not null unique,
+          status text not null default 'pending', request_count integer not null default 1,
+          requested_at timestamptz not null default now(), responded_at timestamptz,
+          responder_name text, relationship text, responder_birth_year integer,
+          responder_ip_hash text, notice_version text);
+        create table if not exists app.daily_steps (user_id uuid not null, day date not null,
+          steps integer not null default 0, primary key (user_id, day));
+        create table if not exists app.friendships (requester uuid not null, addressee uuid not null,
+          status text not null default 'pending', created_at timestamptz not null default now(),
+          primary key (requester, addressee));
+        create table if not exists app.push_tokens (token text primary key, user_id uuid not null,
+          platform text not null default 'android', updated_at timestamptz not null default now());
+        create table if not exists app.deleted_accounts (user_id uuid primary key, email text,
+          display_name text, username text, signed_up_at timestamptz,
+          deleted_at timestamptz not null default now());
+        create table if not exists app.challenges (id uuid primary key default gen_random_uuid(),
+          title text not null, starts_at timestamptz not null, ends_at timestamptz not null);
+        create table if not exists app.challenge_entries (challenge_id uuid not null,
+          user_id uuid not null, primary key (challenge_id, user_id));
+        create table if not exists app.store_subscriptions (
+          original_transaction_id text primary key, user_id uuid not null, product_id text not null,
+          environment text not null, expires_at timestamptz, revoked_at timestamptz,
+          auto_renew boolean, updated_at timestamptz not null default now(),
+          created_at timestamptz not null default now());`);
+    });
+    beforeEach(async () => {
+      process.env.LIFECYCLE_EMAILS = 'on';
+      await query(`truncate auth.users, app.profiles, app.daily_steps, app.friendships,
+        app.push_tokens, app.deleted_accounts, app.challenges, app.challenge_entries,
+        app.store_subscriptions, stepq.mail cascade`);
+      // The email tables come from the admin SQL, applied on the job's first run.
+      await query(`do $$ begin
+        if to_regclass('stepq.email_sends') is not null then
+          truncate stepq.email_sends, stepq.email_state, stepq.email_meta, stepq.email_prefs;
+        end if; end $$`);
+    });
+    afterAll(async () => {
+      delete process.env.LIFECYCLE_EMAILS;
+      // Leave the database as other tests expect it on the next run.
+      await query(`drop table if exists app.daily_steps, app.friendships, app.push_tokens,
+        app.deleted_accounts, app.challenges, app.challenge_entries, app.store_subscriptions
+        cascade`);
+    });
+
+    it('does nothing unless LIFECYCLE_EMAILS=on', async () => {
+      delete process.env.LIFECYCLE_EMAILS;
+      expect(await runLifecycleEmails()).toEqual({ enabled: false });
+    });
+
+    it('welcomes only people who sign up after it was switched on, once', async () => {
+      await addUser(old, 'old@stepq.test');
+      await query(`update app.profiles set created_at = now() - interval '1 hour'`);
+      const first = await runLifecycleEmails();
+      expect(first).toMatchObject({ enabled: true, errors: [] });
+      expect(await mails('welcome')).toHaveLength(0);
+
+      await query(
+        `insert into auth.users (id, email, email_confirmed_at) values ($1, 'fresh@stepq.test', now())`,
+        [fresh],
+      );
+      await query(
+        `insert into app.profiles (id, display_name, username, birthdate, daily_goal)
+         values ($1, 'Riya Sharma', 'riya', '1999-02-02', 10000)`,
+        [fresh],
+      );
+      await runLifecycleEmails();
+      await runLifecycleEmails();
+      const sent = await mails('welcome');
+      expect(sent).toHaveLength(1);
+      expect(sent[0]).toMatchObject({
+        to_addr: 'fresh@stepq.test',
+        props: { firstName: 'Riya', dailyGoal: 10000 },
+        headers: null,
+      });
+    });
+
+    it('sends Welcome to Pro, QRun host approved and Pro ended on plan changes', async () => {
+      await addUser(old, 'old@stepq.test');
+      await runLifecycleEmails(); // baseline: nothing changed yet
+      await query(
+        `update app.profiles set plan = 'pro', pro_source = 'admin', pro_since = now() where id = $1`,
+        [old],
+      );
+      await runLifecycleEmails();
+      await runLifecycleEmails();
+      expect(await mails('welcomePro')).toEqual([
+        expect.objectContaining({
+          props: expect.objectContaining({ source: 'admin', firstName: 'Old' }),
+        }),
+      ]);
+      await query(`update app.profiles set qrun_host = true where id = $1`, [old]);
+      await runLifecycleEmails();
+      expect(await mails('qrunHostApproved')).toHaveLength(1);
+      await query(`update app.profiles set plan = 'free' where id = $1`, [old]);
+      await runLifecycleEmails();
+      expect(await mails('proEnded')).toHaveLength(1);
+    });
+
+    it('emails a deleted account once', async () => {
+      await runLifecycleEmails();
+      await query(
+        `insert into app.deleted_accounts (user_id, email, display_name) values ($1, 'gone@stepq.test', 'Kabir Mehta')`,
+        [old],
+      );
+      await runLifecycleEmails();
+      await runLifecycleEmails();
+      expect(await mails('accountDeleted')).toEqual([
+        expect.objectContaining({ to_addr: 'gone@stepq.test' }),
+      ]);
+    });
+
+    it('sends the Monday summary to adults who walked, with one-click unsubscribe', async () => {
+      const now = monday();
+      const lastWeek = new Date(now.getTime() - 7 * 86_400_000).toISOString().slice(0, 10);
+      await addUser(old, 'old@stepq.test');
+      await addUser(teen, 'teen@stepq.test');
+      await query(
+        `update app.profiles set birthdate = current_date - interval '15 years' where id = $1`,
+        [teen],
+      );
+      await addUser(quiet, 'quiet@stepq.test');
+      for (const id of [old, teen, quiet]) {
+        await query(
+          `insert into app.daily_steps (user_id, day, steps)
+           select $1, $2::date + i, 9000 + i * 100 from generate_series(0, 6) i`,
+          [id, lastWeek],
+        );
+      }
+      await runLifecycleEmails(now);
+      // The quiet one unsubscribes from everything, then a new week starts.
+      const { unsubscribeAll } = await import('./email/prefs');
+      await unsubscribeAll(quiet);
+      await query('truncate stepq.email_sends, stepq.mail');
+      await runLifecycleEmails(now);
+      const sent = await mails('weeklySummary');
+      expect(sent.map((m) => m.to_addr)).toEqual(['old@stepq.test']);
+      expect(sent[0]!.props).toMatchObject({
+        totalSteps: 65100,
+        goalDays: 7,
+        streakDays: 7,
+        bestDayLabel: 'Sunday',
+        isPro: false,
+      });
+      expect(sent[0]!.props.unsubscribeUrl).toMatch(
+        /^https:\/\/stepq\.test\/email\/preferences\?t=/,
+      );
+      expect(sent[0]!.headers).toMatchObject({
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      });
+      expect(sent[0]!.headers!['List-Unsubscribe']).toMatch(/\/api\/email\/unsubscribe\?t=/);
+    });
+
+    it('every job runs cleanly in each of its windows', async () => {
+      await addUser(old, 'old@stepq.test');
+      const base = monday().getTime();
+      // 8:30, 9:30, 10:30, 19:00 and 23:30 India time on a Monday.
+      for (const h of [0, 1, 2, 10.5, 15]) {
+        const r = await runLifecycleEmails(new Date(base + h * 3_600_000));
+        expect(r).toMatchObject({ enabled: true, errors: [] });
+      }
+    });
+
+    it('celebrates a 30-day streak the next morning, once', async () => {
+      // A Tuesday, so the Monday summary doesn't take the day's one email.
+      const now = new Date(monday().getTime() + 86_400_000);
+      const today = now.toISOString().slice(0, 10);
+      await addUser(old, 'old@stepq.test');
+      await query(
+        `insert into app.daily_steps (user_id, day, steps)
+         select $1, $2::date - i, 8500 from generate_series(1, 30) i`,
+        [old, today],
+      );
+      await runLifecycleEmails(now);
+      await runLifecycleEmails(now);
+      expect((await mails('milestone')).map((m) => m.props)).toEqual([
+        expect.objectContaining({ kind: 'streak', value: 30 }),
+      ]);
+    });
+
+    it('caps lifecycle email at one a day', async () => {
+      const now = monday();
+      const today = now.toISOString().slice(0, 10);
+      await addUser(old, 'old@stepq.test');
+      // Walked all of last week (weekly summary) and 30 days in a row (milestone).
+      await query(
+        `insert into app.daily_steps (user_id, day, steps)
+         select $1, $2::date - i, 8500 from generate_series(1, 30) i`,
+        [old, today],
+      );
+      await runLifecycleEmails(now);
+      expect(await mails('weeklySummary')).toHaveLength(1);
+      expect(await mails('milestone')).toHaveLength(0);
+    });
+
+    it('test sends: one of every member email to each address, nothing else', async () => {
+      const { parseTestRecipients, queueTestEmails } = await import('./email/testSend');
+      expect(() => parseTestRecipients('not-an-email')).toThrow();
+      expect(() => parseTestRecipients('a@x.in,b@x.in,c@x.in,d@x.in,e@x.in,f@x.in')).toThrow();
+      const to = parseTestRecipients(' A@stepq.test, b@stepq.test ,a@stepq.test');
+      expect(to).toEqual(['a@stepq.test', 'b@stepq.test']);
+      expect(await queueTestEmails(to)).toBe(40);
+      const { rows } = await query<{ subject: string }>(
+        `select subject from stepq.mail where to_addr = 'a@stepq.test' order by id`,
+      );
+      expect(rows).toHaveLength(20);
+      expect(rows.every((r) => r.subject.startsWith('[Test] '))).toBe(true);
+      expect((await query('select 1 from stepq.email_sends')).rows).toHaveLength(0);
+    });
+
+    it('one-click unsubscribe works by POST only, with a signed link', async () => {
+      const { emailToken, getPrefs } = await import('./email/prefs');
+      const { POST, GET } = await import('../app/api/email/unsubscribe/route');
+      const t = encodeURIComponent(emailToken(old));
+      const get = GET(new Request(`https://stepq.test/api/email/unsubscribe?t=${t}`));
+      expect(get.status).toBe(303);
+      expect((await getPrefs(old)).unsubscribedAll).toBe(false);
+      const bad = await POST(
+        new Request('https://stepq.test/api/email/unsubscribe?t=forged', { method: 'POST' }),
+      );
+      expect(bad.status).toBe(400);
+      const res = await POST(
+        new Request(`https://stepq.test/api/email/unsubscribe?t=${t}`, { method: 'POST' }),
+      );
+      expect(res.status).toBe(200);
+      expect((await getPrefs(old)).unsubscribedAll).toBe(true);
     });
   });
 });

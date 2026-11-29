@@ -130,9 +130,17 @@ export async function respondParentConsent(
   await ensureTable();
   const status = input.decision === 'grant' ? 'granted' : 'declined';
   return transaction(async (c) => {
-    const { rows } = await c.query<{ child_id: string; status: Status }>(
-      `select child_id, status from app.parental_consents
-       where token_hash = $1 and requested_at > now() - make_interval(days => $2) for update`,
+    const { rows } = await c.query<{
+      child_id: string;
+      status: Status;
+      parent_name: string;
+      parent_email: string;
+      display_name: string;
+    }>(
+      `select c.child_id, c.status, c.parent_name, c.parent_email, p.display_name
+       from app.parental_consents c join app.profiles p on p.id = c.child_id
+       where c.token_hash = $1 and c.requested_at > now() - make_interval(days => $2)
+       for update of c`,
       [hash(input.token), LINK_DAYS],
     );
     const row = rows[0];
@@ -160,6 +168,17 @@ export async function respondParentConsent(
         `insert into app.consents (user_id, purpose, version) values ($1, 'parental', $2)`,
         [row.child_id, POLICY_VERSION],
       );
+      // A copy for the parent's records, with how to withdraw (DPDP Rules: as easy to withdraw
+      // as to give).
+      await queueMail(c, {
+        to: row.parent_email,
+        subject: '',
+        template: 'parentConsentGranted',
+        props: {
+          parentName: firstName(input.parentName || row.parent_name),
+          childName: firstName(row.display_name),
+        },
+      });
     }
     return { status };
   });

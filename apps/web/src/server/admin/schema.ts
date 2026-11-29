@@ -370,6 +370,50 @@ revoke all on function stepq.cancel_push(uuid) from public;
 grant execute on function stepq.queue_push(text, text, text, text, text, text, timestamptz) to authenticated;
 grant execute on function stepq.cancel_push(uuid) to authenticated;
 
+-- Member emails (stepq.in /api/cron/email, see server/email/lifecycle.ts). email_sends logs
+-- each automatic email once per person, kind and key (e.g. the week), so nothing is sent twice.
+-- email_prefs holds each member's choices from the emailed preferences link (no row = defaults:
+-- everything on). email_state remembers the plan and QRun-host flag last seen, so a change
+-- sends Welcome to Pro, Pro ended or QRun host approved exactly once. email_meta.started_at is
+-- when the job first ran: sign-ups and changes before it never get an email. Only the server's
+-- own connection writes these; admins can read them.
+create table if not exists stepq.email_sends (
+  user_id uuid not null,
+  kind text not null,
+  key text not null,
+  lifecycle boolean not null default false,
+  mail_id bigint,
+  created_at timestamptz not null default now(),
+  primary key (user_id, kind, key)
+);
+create index if not exists email_sends_recent_idx on stepq.email_sends (user_id, created_at);
+
+create table if not exists stepq.email_prefs (
+  user_id uuid primary key,
+  tips boolean not null default true,
+  weekly boolean not null default true,
+  milestones boolean not null default true,
+  social boolean not null default true,
+  challenges boolean not null default true,
+  unsubscribed_all_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists stepq.email_state (
+  user_id uuid primary key,
+  plan text not null,
+  qrun_host boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists stepq.email_meta (
+  id int primary key default 1 check (id = 1),
+  started_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
 -- Every table, including ones added later, is readable by admins only. The check is wrapped in
 -- a subquery so Postgres runs it once per query, not once per row.
 do $$

@@ -3,8 +3,8 @@ import type { ActionKind } from '@stepq/schemas';
 import { env } from './env';
 import { ApiError } from './errors';
 
-/** Action links, plus the résumé download link in team-application alerts. */
-export type TokenKind = ActionKind | 'resume';
+/** Action links, the résumé download link in team-application alerts, and email preferences. */
+export type TokenKind = ActionKind | 'resume' | 'email';
 export type TokenPayload = { k: TokenKind; id: string; exp: number };
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
