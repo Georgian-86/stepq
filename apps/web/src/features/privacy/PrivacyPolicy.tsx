@@ -13,27 +13,43 @@ export function PrivacyPolicy({ content = site }: { content?: SiteContent }) {
   return <LegalPage title="Privacy policy" markdown={content.privacyPolicy} />;
 }
 
-/** A legal page in the W15 layout: privacy policy, terms of use, grievance officer. */
-export function LegalPage({ title, markdown }: { title: string; markdown: string }) {
+/**
+ * A legal page in the W15 layout: privacy policy, terms of use, grievance officer. `embedded`
+ * is the app's in-app version: a smaller title band and no "On this page" card, so the text
+ * starts near the top of a phone screen.
+ */
+export function LegalPage({
+  title,
+  markdown,
+  embedded = false,
+}: {
+  title: string;
+  markdown: string;
+  embedded?: boolean;
+}) {
   const policy = renderPolicy(markdown);
   return (
     <>
       <section aria-labelledby="legal-title" className="bg-mint">
         <div
-          className={`mx-auto flex max-w-[1440px] flex-col gap-[12px] py-[48px] md:py-[64px] ${GUTTER}`}
+          className={`mx-auto flex max-w-[1440px] flex-col gap-[12px] ${embedded ? 'py-[28px]' : 'py-[48px] md:py-[64px]'} ${GUTTER}`}
         >
           <h1
             id="legal-title"
-            className="type-web-hero text-ink max-md:text-[44px] max-md:leading-[48px]"
+            className={
+              embedded
+                ? 'type-web-h3 text-ink'
+                : 'type-web-hero text-ink max-md:text-[44px] max-md:leading-[48px]'
+            }
           >
             {title}
           </h1>
         </div>
       </section>
       <div
-        className={`mx-auto flex max-w-[1440px] flex-col gap-[40px] py-[56px] lg:flex-row lg:gap-[64px] lg:py-[88px] ${GUTTER}`}
+        className={`mx-auto flex max-w-[1440px] flex-col gap-[40px] ${embedded ? 'py-[28px]' : 'py-[56px] lg:flex-row lg:gap-[64px] lg:py-[88px]'} ${GUTTER}`}
       >
-        {policy.headings.length > 0 && (
+        {!embedded && policy.headings.length > 0 && (
           <nav
             aria-label="On this page"
             className="flex h-fit flex-col gap-[4px] self-stretch rounded-[20px] bg-page p-l lg:w-[300px] lg:shrink-0 lg:self-start"

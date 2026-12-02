@@ -255,6 +255,18 @@ You keep ownership of what you post. You give StepQ a non-exclusive, royalty-fre
 
 QRuns are walks people organise. StepQ is not the organiser unless the QRun says it is a StepQ event. For paid StepQ events, the price and what it includes are shown before you join.
 
+# Challenges and rewards
+
+These are the official rules for every StepQ challenge, together with what each challenge shows in the app before you join (its dates, step target, reward and who can take part).
+
+- **Who can enter:** anyone with a StepQ account in good standing who meets the age rules above. Some challenges are open only to StepQ Pro members, and the app says so before you join. StepQ staff and their families can take part but can't win rewards.
+- **How to take part:** join the challenge in the app. Steps StepQ records from the day you join until the challenge ends count. No purchase is needed to join a challenge that isn't marked Pro.
+- **How winners are picked:** by the most steps recorded in the challenge period, as shown on its leaderboard when it closes, or by reaching the target, as the challenge says. If two people tie, the one who got there first wins. One reward per person per challenge.
+- **Fair play:** step counts must come from real walking. We may check entries and remove anyone who fakes steps (for example with shakers, apps that invent steps or shared phones), and their reward passes to the next person.
+- **Rewards:** what you win is described in the challenge. We contact winners in the app or by email within 7 days of the end, and a reward not claimed within 30 days of that message lapses. Rewards can't be exchanged for cash unless the challenge says so. If a partner provides the reward, the partner delivers it on its own terms, and StepQ helps if anything goes wrong. A winner under 18 receives the reward through their parent or guardian.
+- **Changes:** if something outside our control stops a challenge running fairly, we may change or cancel it and will say so in the app.
+- **Not sponsored by Apple or Google.** Apple Inc. and Google LLC are not sponsors of, and are not involved in, StepQ challenges or rewards.
+
 # Pro and payments
 
 StepQ Pro is a plan with extra features and higher limits; what each plan includes is shown in the app. For now StepQ gives Pro to members itself, and nothing is sold in the app. If we start charging, the price and terms will be shown before you pay, and payments in the Android app will go through Google Play. Backings through "Fund StepQ" are voluntary support and are not an investment, a donation with tax benefits, or a purchase.

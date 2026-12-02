@@ -175,6 +175,20 @@ export const TABLES: Record<string, TableDef> = {
       "Words the Community refuses in posts and replies (whole words, any case). Read-only here; add or remove them in Supabase's SQL editor.",
     columns: ['term', 'created_at'],
   },
+  support_requests: {
+    label: 'Help messages',
+    blurb:
+      'Messages members sent from the app (Profile → Help). Reply by email, then mark them on the Moderation page.',
+    columns: ['status', 'topic', 'message', 'name', 'username', 'email', 'platform', 'created_at'],
+    filters: ['status', 'topic', 'platform'],
+  },
+  reported_posts: {
+    label: 'Reported posts',
+    blurb:
+      'Community posts members reported. Three open reports hide a post; remove or keep it on the Moderation page.',
+    columns: ['status', 'body', 'author', 'open_reports', 'reports', 'reasons', 'last_report_at'],
+    filters: ['status'],
+  },
   admins: { label: 'Admins', columns: ['name', 'email', 'added_by', 'created_at'] },
   push_campaigns: {
     label: 'Push notifications',

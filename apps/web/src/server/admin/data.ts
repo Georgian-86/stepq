@@ -33,7 +33,12 @@ export function ensureAdminSchema(): Promise<void> {
            and (to_regclass('app.store_subscriptions') is null
              or to_regclass('stepq.store_subscriptions') is not null)
            and (to_regclass('app.blocked_terms') is null
-             or to_regclass('stepq.blocked_terms') is not null) as ok`,
+             or to_regclass('stepq.blocked_terms') is not null)
+           -- Help messages and post moderation (Dec 2) appeared later too.
+           and (to_regclass('app.support_requests') is null
+             or to_regclass('stepq.support_requests') is not null)
+           and (to_regprocedure('app.admin_moderate_post(uuid, text)') is null
+             or to_regclass('stepq.reported_posts') is not null) as ok`,
         [ADMIN_MARK],
       );
       return rows[0]!.ok;
