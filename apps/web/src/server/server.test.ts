@@ -17,7 +17,7 @@ process.env.SITE_URL = 'https://stepq.test';
 process.env.FOUNDER_INBOX = 'connect@stepq.in';
 process.env.MAIL_TRANSPORT = '';
 
-const { closeDb, query } = await import('./db');
+const { closeDb, query, transaction } = await import('./db');
 const { handleCall } = await import('./http');
 const { deliverPendingMail, setMailTransport, MAX_ATTEMPTS } = await import('./mail');
 const { runLifecycleEmails } = await import('./email/lifecycle');
@@ -398,6 +398,9 @@ describe.skipIf(!url)('API on Postgres', () => {
       expect(ms).toHaveLength(1);
       expect(ms[0]).toMatchObject({ to_addr: 'connect@stepq.in', reply_to: 'riya@gmail.com' });
       expect(ms[0]!.props).toMatchObject({ topicLabel: expect.any(String), message: d.message });
+      const receipt = await mails('messageReceived');
+      expect(receipt).toHaveLength(1);
+      expect(receipt[0]).toMatchObject({ to_addr: 'riya@gmail.com', reply_to: 'connect@stepq.in' });
     });
 
     it('accepts an empty phone and omits it from the mail', async () => {
@@ -412,6 +415,8 @@ describe.skipIf(!url)('API on Postgres', () => {
       expect(await ok('submitTeamApplication', team(pdf))).toEqual({ firstName: 'Aarav' });
       const [m] = await mails('teamApplicationAlert');
       expect(m).toMatchObject({ to_addr: 'connect@stepq.in', reply_to: 'aarav@gmail.com' });
+      const [receipt] = await mails('applicationReceived');
+      expect(receipt).toMatchObject({ to_addr: 'aarav@gmail.com', props: { kind: 'team' } });
       const link = m!.props.resumeUrl as string;
       expect(link).toMatch(/^https:\/\/stepq\.test\/api\/resume\?token=/);
       const res = await resumeGET(new Request(link));
@@ -476,12 +481,15 @@ describe.skipIf(!url)('API on Postgres', () => {
       const sent: { to: string; subject: string; html: string; replyTo?: string }[] = [];
       setMailTransport(async (m) => void sent.push(m));
       await ok('sendFounderMessage', founder());
-      expect(await deliverPendingMail()).toBe(1);
+      // The founder's alert, then the sender's receipt.
+      expect(await deliverPendingMail()).toBe(2);
       expect(await deliverPendingMail()).toBe(0);
-      expect(sent).toHaveLength(1);
+      expect(sent).toHaveLength(2);
       expect(sent[0]).toMatchObject({ to: 'connect@stepq.in', replyTo: 'riya@gmail.com' });
       expect(sent[0]!.subject).toBeTruthy();
       expect(sent[0]!.html).toContain('Pune');
+      expect(sent[1]).toMatchObject({ to: 'riya@gmail.com', replyTo: 'connect@stepq.in' });
+      expect(sent[1]!.subject).toBe('We got your message, Riya');
       expect((await mails())[0]).toMatchObject({ status: 'sent', attempts: 1 });
     });
 
@@ -756,6 +764,40 @@ describe.skipIf(!url)('API on Postgres', () => {
       await expect(asUser(admin, (c) => setStatus(c, 'backings', backId, ''))).rejects.toThrow(
         'Pick a status.',
       );
+    });
+
+    it('deciding statuses email the applicant once per outcome', async () => {
+      const { statusMail, queueStatusMail } = await import('./admin/statusMail');
+      await ok('submitTeamApplication', team(fixture('resume.pdf')));
+      await ok('submitAmbassador', ambassador());
+      const { id: appId } = (await query<any>('select id::text from stepq.team_applications'))
+        .rows[0]!;
+      const { id: ambId } = (await query<any>('select id::text from stepq.ambassador_applications'))
+        .rows[0]!;
+      const decide = async (table: string, id: string, value: string) => {
+        const mail = await asUser(admin, async (c) => {
+          await setStatus(c, table, id, value);
+          return statusMail(c, table, id, value);
+        });
+        return mail ? transaction((c) => queueStatusMail(c, mail)) : false;
+      };
+      expect(await decide('team_applications', appId, 'contacted')).toBe(false);
+      expect(await decide('team_applications', appId, 'waiting_confirmation')).toBe(true);
+      expect(await decide('team_applications', appId, 'considered')).toBe(false);
+      expect(await decide('team_applications', appId, 'waiting_confirmation')).toBe(false);
+      expect(await decide('team_applications', appId, 'accepted')).toBe(true);
+      const updates = await mails('teamUpdate');
+      expect(updates.map((m) => m.props.outcome)).toEqual(['offer', 'accepted']);
+      expect(updates[0]).toMatchObject({
+        to_addr: 'aarav@gmail.com',
+        reply_to: 'connect@stepq.in',
+      });
+
+      expect(await decide('ambassador_applications', ambId, 'rejected')).toBe(true);
+      expect(await decide('ambassador_applications', ambId, 'approved')).toBe(true);
+      expect(await decide('ambassador_applications', ambId, 'approved')).toBe(false);
+      expect(await mails('ambassadorNotSelected')).toHaveLength(1);
+      expect(await mails('ambassadorApproved')).toHaveLength(1);
     });
 
     it('records anonymous website visits and clicks, and charts every table', async () => {

@@ -58,7 +58,8 @@ function useStatus(table: string, id: string, value: string | null) {
   useEffect(() => setCurrent(value ?? ''), [value]);
   const change = (next: string) => {
     if (next === current) return;
-    if (def.confirm && next === def.confirm.value && !window.confirm(def.confirm.message)) return;
+    const ask = def.confirm?.[next];
+    if (ask && !window.confirm(ask)) return;
     const before = current;
     setCurrent(next);
     setError('');

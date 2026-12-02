@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { asUser } from '@/server/admin/data';
 import {
   parseLimit,
@@ -11,7 +12,9 @@ import {
   setMember,
 } from '@/server/admin/pro';
 import { adminUser } from '@/server/admin/session';
+import { runLifecycleEmails } from '@/server/email/lifecycle';
 import { ApiError, loggable } from '@/server/errors';
+import { deliverPendingMail } from '@/server/mail';
 
 export type ProState = { error?: string; done?: string };
 
@@ -69,11 +72,21 @@ export async function setMemberAction(_prev: ProState, form: FormData): Promise<
   const host = form.get('host');
   const qrunHost = host === null ? null : host === 'on';
   if (!UUID.test(id)) return { error: 'Pick a member.' };
-  return run(
+  const result = await run(
     'set member',
     (c) => setMember(c, id, plan, plan === 'pro' ? qrunHost : false),
     plan === 'pro' ? (qrunHost ? 'Pro, and can host QRuns.' : 'Pro.') : 'Back on Free.',
   );
+  // Send "Welcome to Pro", "Pro has ended" or "You can host QRuns" now, not at the next
+  // scheduled run (each is sent once; the scheduler skips what this already sent).
+  if (!result.error) {
+    after(() =>
+      runLifecycleEmails()
+        .then(() => deliverPendingMail())
+        .catch((e) => console.error('member emails', loggable(e))),
+    );
+  }
+  return result;
 }
 
 /** An official QRun, hosted by StepQ. The form's date and time are India time. */

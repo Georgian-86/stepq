@@ -13,6 +13,23 @@ import {
 import { BackingAlert, backingAlertSubject, type BackingAlertProps } from './BackingAlert';
 import { FounderMessage, founderMessageSubject, type FounderMessageProps } from './FounderMessage';
 import { ParentConsent, parentConsentSubject, type ParentConsentProps } from './ParentConsent';
+import {
+  AmbassadorNotSelected,
+  ambassadorNotSelectedSubject,
+  ApplicationReceived,
+  applicationReceivedSubject,
+  HelpReply,
+  helpReplySubject,
+  MessageReceived,
+  messageReceivedSubject,
+  TeamUpdate,
+  teamUpdateSubject,
+  type AmbassadorNotSelectedProps,
+  type ApplicationReceivedProps,
+  type HelpReplyProps,
+  type MessageReceivedProps,
+  type TeamUpdateProps,
+} from './Replies';
 import { ReserveLink, reserveLinkSubject, type ReserveLinkProps } from './ReserveLink';
 import { lifecycleDefs, type LifecycleTemplateProps } from './lifecycle';
 import {
@@ -29,6 +46,11 @@ export type TemplateProps = {
   backingAlert: BackingAlertProps;
   reserveLink: ReserveLinkProps;
   parentConsent: ParentConsentProps;
+  applicationReceived: ApplicationReceivedProps;
+  messageReceived: MessageReceivedProps;
+  teamUpdate: TeamUpdateProps;
+  ambassadorNotSelected: AmbassadorNotSelectedProps;
+  helpReply: HelpReplyProps;
 } & LifecycleTemplateProps;
 export type TemplateName = keyof TemplateProps;
 export type Rendered = { subject: string; html: string; text: string };
@@ -63,6 +85,26 @@ const defs: { [K in TemplateName]: Def<TemplateProps[K]> } = {
   parentConsent: {
     subject: parentConsentSubject,
     element: (p, siteUrl) => <ParentConsent {...p} siteUrl={siteUrl} />,
+  },
+  applicationReceived: {
+    subject: applicationReceivedSubject,
+    element: (p, siteUrl) => <ApplicationReceived {...p} siteUrl={siteUrl} />,
+  },
+  messageReceived: {
+    subject: messageReceivedSubject,
+    element: (p, siteUrl) => <MessageReceived {...p} siteUrl={siteUrl} />,
+  },
+  teamUpdate: {
+    subject: teamUpdateSubject,
+    element: (p, siteUrl) => <TeamUpdate {...p} siteUrl={siteUrl} />,
+  },
+  ambassadorNotSelected: {
+    subject: ambassadorNotSelectedSubject,
+    element: (p, siteUrl) => <AmbassadorNotSelected {...p} siteUrl={siteUrl} />,
+  },
+  helpReply: {
+    subject: helpReplySubject,
+    element: (p, siteUrl) => <HelpReply {...p} siteUrl={siteUrl} />,
   },
   ...lifecycleDefs,
 };

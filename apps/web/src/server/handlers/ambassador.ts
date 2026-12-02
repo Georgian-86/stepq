@@ -54,6 +54,13 @@ export async function submitAmbassador(
       },
       replyTo: input.email,
     });
+    await queueMail(c, {
+      to: input.email,
+      subject: '',
+      template: 'applicationReceived',
+      props: { firstName: firstName(input.name), kind: 'ambassador', city: input.city },
+      replyTo: env.founderInbox(),
+    });
     return { firstName: firstName(input.name) };
   });
 }

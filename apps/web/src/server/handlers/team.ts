@@ -89,6 +89,14 @@ export async function submitTeamApplication(
       },
       replyTo: input.email,
     });
+    // A receipt to the applicant, so they know it arrived and what happens next.
+    await queueMail(c, {
+      to: input.email,
+      subject: '',
+      template: 'applicationReceived',
+      props: { firstName: firstName(input.name), kind: 'team', roleLabel: ROLE_LABELS[input.role] },
+      replyTo: env.founderInbox(),
+    });
     return { firstName: firstName(input.name) };
   });
 }

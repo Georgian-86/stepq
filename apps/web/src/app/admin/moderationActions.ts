@@ -1,15 +1,22 @@
 'use server';
 
+import { firstName } from '@stepq/core';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { asUser } from '@/server/admin/data';
 import {
   HELP_STATUSES,
+  HELP_TOPIC_LABELS,
+  helpMessageFor,
   moderatePost,
   setHelpStatus,
   type HelpStatus,
 } from '@/server/admin/moderation';
 import { adminUser } from '@/server/admin/session';
+import { transaction } from '@/server/db';
+import { env } from '@/server/env';
 import { ApiError, loggable } from '@/server/errors';
+import { deliverPendingMail, queueMail } from '@/server/mail';
 
 export type ModState = { error?: string; done?: string };
 
@@ -47,6 +54,50 @@ export async function moderatePostAction(_prev: ModState, form: FormData): Promi
       ? 'Removed. Nobody sees it any more, its author included.'
       : 'Kept. Its reports are set aside and it shows in the feed again.',
   );
+}
+
+/**
+ * Emails the member a reply from the dashboard (from StepQ, with replies going to the
+ * founder's inbox) and marks the message answered.
+ */
+export async function helpReplyAction(_prev: ModState, form: FormData): Promise<ModState> {
+  const id = String(form.get('id') ?? '');
+  const reply = String(form.get('reply') ?? '').trim();
+  if (!UUID.test(id)) return { error: 'Pick a message.' };
+  if (reply.length < 2) return { error: 'Write your reply first.' };
+  if (reply.length > 4000) return { error: 'Keep the reply under 4,000 characters.' };
+  const user = await adminUser();
+  if (!user) return { error: 'Your session has ended. Sign in again.' };
+  try {
+    const msg = await asUser(user, async (c) => {
+      const m = await helpMessageFor(c, id);
+      if (!m) throw new ApiError('invalid-argument', 'That message no longer exists.');
+      if (!m.email) throw new ApiError('invalid-argument', 'This member has no email address.');
+      await setHelpStatus(c, id, 'answered');
+      return m;
+    });
+    await transaction((c) =>
+      queueMail(c, {
+        to: msg.email!,
+        subject: '',
+        template: 'helpReply',
+        props: {
+          firstName: firstName(msg.name),
+          topicLabel: HELP_TOPIC_LABELS[msg.topic] ?? 'help',
+          question: msg.message,
+          reply,
+        },
+        replyTo: env.founderInbox(),
+      }),
+    );
+    after(() => deliverPendingMail().catch((e) => console.error('mail delivery', loggable(e))));
+  } catch (e) {
+    if (e instanceof ApiError) return { error: e.message };
+    console.error('help reply', loggable(e));
+    return { error: 'Could not send. Try again in a minute.' };
+  }
+  revalidatePath('/admin/moderation');
+  return { done: 'Reply sent and marked answered.' };
 }
 
 /** Mark a help message open, answered or closed. */
