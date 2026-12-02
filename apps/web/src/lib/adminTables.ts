@@ -14,8 +14,8 @@ export type StatusDef = {
   options: StatusOption[];
   /** The status can be cleared (shown as "Not set"). */
   clearable?: boolean;
-  /** Setting this value has an effect outside the dashboard, confirmed first. */
-  confirm?: { value: string; message: string };
+  /** Values with an effect outside the dashboard (an email), each confirmed first. */
+  confirm?: Record<string, string>;
 };
 export type TableDef = {
   label: string;
@@ -68,6 +68,12 @@ export const TABLES: Record<string, TableDef> = {
         { value: 'accepted', label: 'Accepted', tone: 'good' },
         { value: 'rejected', label: 'Rejected', tone: 'bad' },
       ],
+      confirm: {
+        waiting_confirmation:
+          'This emails them an offer for the role and asks them to reply to accept (once per application). Continue?',
+        accepted: 'This emails them a welcome to the StepQ team (once per application). Continue?',
+        rejected: 'This emails them a kind "not this time" note (once per application). Continue?',
+      },
     },
   },
   ambassador_applications: {
@@ -96,9 +102,9 @@ export const TABLES: Record<string, TableDef> = {
         { value: 'rejected', label: 'Rejected', tone: 'bad' },
       ],
       confirm: {
-        value: 'approved',
-        message:
+        approved:
           'Approving emails them the ambassador welcome (the first time only). Approve this ambassador?',
+        rejected: 'This emails them a kind "not this time" note (once per application). Continue?',
       },
     },
   },
@@ -116,8 +122,7 @@ export const TABLES: Record<string, TableDef> = {
         { value: 'rejected', label: 'Rejected', tone: 'bad' },
       ],
       confirm: {
-        value: 'verified',
-        message: 'Verifying adds this backer to the public backers wall if they opted in. Verify?',
+        verified: 'Verifying adds this backer to the public backers wall if they opted in. Verify?',
       },
     },
   },

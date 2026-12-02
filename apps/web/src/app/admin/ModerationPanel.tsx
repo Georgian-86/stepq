@@ -1,8 +1,14 @@
 'use client';
 
 import { useActionState } from 'react';
+import { HELP_TOPIC_LABELS } from '@/lib/helpTopics';
 import type { HelpMessage, ReportedPost } from '@/server/admin/moderation';
-import { helpStatusAction, moderatePostAction, type ModState } from './moderationActions';
+import {
+  helpReplyAction,
+  helpStatusAction,
+  moderatePostAction,
+  type ModState,
+} from './moderationActions';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', {
@@ -11,15 +17,7 @@ const when = (iso: string) =>
     timeStyle: 'short',
   });
 
-const TOPICS: Record<string, string> = {
-  help: 'Help',
-  bug: 'Bug',
-  idea: 'Idea',
-  account: 'Account',
-  privacy: 'Data and privacy',
-  grievance: 'Grievance',
-  other: 'Other',
-};
+const TOPICS = HELP_TOPIC_LABELS;
 
 function Result({ state }: { state: ModState }) {
   if (state.error)
@@ -123,8 +121,9 @@ export function HelpInbox({
         </a>
       </div>
       <p className="type-web-small mb-2 text-muted">
-        Sent from the app (Profile → Help). Reply from connect@stepq.in to the member&apos;s email.
-        Grievances: acknowledge within 24 hours and resolve within 15 days.
+        Sent from the app (Profile → Help). Reply here and StepQ emails the member; their answer
+        comes back to connect@stepq.in. Grievances: acknowledge within 24 hours and resolve within
+        15 days.
       </p>
       <Result state={state} />
       <ul>
@@ -155,6 +154,7 @@ export function HelpInbox({
                 </a>
               )}
               <p className="type-web-body mt-1 whitespace-pre-wrap break-words">{m.message}</p>
+              {m.email && <ReplyForm id={m.id} />}
             </div>
             <form action={action} className="flex items-center gap-2">
               <input type="hidden" name="id" value={m.id} />
@@ -200,5 +200,37 @@ export function HelpInbox({
         )}
       </ul>
     </section>
+  );
+}
+
+/** "Reply by email": sends the member a StepQ email with this text and marks it answered. */
+function ReplyForm({ id }: { id: string }) {
+  const [state, action, pending] = useActionState<ModState, FormData>(helpReplyAction, {});
+  return (
+    <details className="mt-2">
+      <summary className="type-web-small cursor-pointer font-bold text-deep">
+        Reply by email
+      </summary>
+      <form action={action} className="mt-2 flex flex-col gap-2">
+        <input type="hidden" name="id" value={id} />
+        <textarea
+          name="reply"
+          required
+          minLength={2}
+          maxLength={4000}
+          rows={5}
+          placeholder="Your reply. The email already starts with “Hi {name},” and ends with the StepQ sign-off."
+          className="type-web-body rounded-[12px] border-[1.5px] border-line bg-white p-3 focus:border-deep focus:outline-none"
+        />
+        <Result state={state} />
+        <button
+          type="submit"
+          disabled={pending || Boolean(state.done)}
+          className={`${pill} self-start bg-deep text-white`}
+        >
+          {pending ? 'Sending…' : state.done ? 'Sent' : 'Send reply'}
+        </button>
+      </form>
+    </details>
   );
 }

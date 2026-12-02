@@ -41,6 +41,8 @@ export type ModerationData =
   | { ready: false }
   | { ready: true; reports: ReportedPost[]; help: HelpMessage[]; openHelp: number };
 
+export { HELP_TOPIC_LABELS } from '@/lib/helpTopics';
+
 export const HELP_STATUSES = ['open', 'answered', 'closed'] as const;
 export type HelpStatus = (typeof HELP_STATUSES)[number];
 export const HELP_FILTERS = ['open', 'all'] as const;
@@ -97,6 +99,20 @@ export async function readModeration(
 
 export async function moderatePost(c: Client, id: string, action: 'remove' | 'keep') {
   await c.query('select app.admin_moderate_post($1::uuid, $2)', [id, action]).catch(modError);
+}
+
+/** The member's name, email and message, for an emailed reply (admins only, via the view). */
+export async function helpMessageFor(
+  c: Client,
+  id: string,
+): Promise<{ name: string; email: string | null; topic: string; message: string } | null> {
+  const { rows } = await c.query<{
+    name: string;
+    email: string | null;
+    topic: string;
+    message: string;
+  }>('select name, email, topic, message from stepq.support_requests where id = $1::uuid', [id]);
+  return rows[0] ?? null;
 }
 
 export async function setHelpStatus(c: Client, id: string, status: HelpStatus) {

@@ -35,6 +35,17 @@ export async function sendFounderMessage(
       },
       replyTo: input.email,
     });
+    await queueMail(c, {
+      to: input.email,
+      subject: '',
+      template: 'messageReceived',
+      props: {
+        firstName: firstName(input.name),
+        topicLabel: TOPIC_LABELS[input.topic],
+        message: input.message,
+      },
+      replyTo: env.founderInbox(),
+    });
     return { firstName: firstName(input.name) };
   });
 }

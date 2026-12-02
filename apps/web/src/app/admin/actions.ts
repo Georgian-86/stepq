@@ -1,6 +1,5 @@
 'use server';
 
-import { firstName } from '@stepq/core';
 import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -24,9 +23,9 @@ import {
 import { adminUser, forgetToken } from '@/server/admin/session';
 import { ApiError, loggable } from '@/server/errors';
 import { transaction } from '@/server/db';
-import { env } from '@/server/env';
 import { clientIp } from '@/server/http';
-import { deliverPendingMail, queueMail } from '@/server/mail';
+import { queueStatusMail, statusMail } from '@/server/admin/statusMail';
+import { deliverPendingMail } from '@/server/mail';
 import { enforceRateLimit } from '@/server/rateLimit';
 import { deliverCampaigns } from '@/server/push/deliver';
 import { pushConfigured } from '@/server/push/fcm';
@@ -141,11 +140,11 @@ export async function deleteAdminAction(form: FormData): Promise<void> {
   redirect('/admin?t=admins&deleted=1');
 }
 
-export type StatusResult = { error?: string };
+export type StatusResult = { error?: string; emailed?: boolean };
 
 /**
- * Sets a row's status (see `stepq.set_status`, which checks the caller is an admin). The first
- * time an ambassador is approved they get the same welcome email as the emailed approve link.
+ * Sets a row's status (see `stepq.set_status`, which checks the caller is an admin). Deciding
+ * statuses email the applicant once (see `statusMail`): an offer, a welcome or a kind no.
  */
 export async function setStatusAction(
   table: string,
@@ -154,31 +153,17 @@ export async function setStatusAction(
 ): Promise<StatusResult> {
   const user = await adminUser();
   if (!user) return { error: 'Your session has ended. Sign in again.' };
+  let emailed = false;
   try {
-    const welcome = await asUser(user, async (c) => {
-      const first = await setStatus(c, table, id, value);
-      if (!first || table !== 'ambassador_applications') return null;
-      const { rows } = await c.query<{ name: string; email: string; city: string }>(
-        'select name, email, city from stepq.ambassador_applications where id::text = $1',
-        [id],
-      );
-      return rows[0] ?? null;
+    const mail = await asUser(user, async (c) => {
+      await setStatus(c, table, id, value);
+      return statusMail(c, table, id, value);
     });
-    if (welcome) {
-      const kitUrl = env.ambassadorKitUrl();
-      await transaction((c) =>
-        queueMail(c, {
-          to: welcome.email,
-          subject: '',
-          template: 'ambassadorApproved',
-          props: {
-            firstName: firstName(welcome.name),
-            city: welcome.city,
-            ...(kitUrl ? { kitUrl } : {}),
-          },
-        }),
-      );
-      after(() => deliverPendingMail().catch((e) => console.error('mail delivery', loggable(e))));
+    if (mail) {
+      emailed = await transaction((c) => queueStatusMail(c, mail));
+      if (emailed) {
+        after(() => deliverPendingMail().catch((e) => console.error('mail delivery', loggable(e))));
+      }
     }
   } catch (e) {
     if (e instanceof ApiError) return { error: e.message };
@@ -186,7 +171,7 @@ export async function setStatusAction(
     return { error: 'Could not save. Try again in a minute.' };
   }
   revalidatePath('/admin');
-  return {};
+  return emailed ? { emailed: true } : {};
 }
 
 export type PushState = { error?: string; done?: string };
