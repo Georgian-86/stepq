@@ -11,7 +11,9 @@ import { NavLink, useActiveTable } from './nav';
  */
 export function SidebarNav({ tables }: { tables: TableInfo[] }) {
   const current = useActiveTable();
-  const onPro = usePathname() === '/admin/pro';
+  const path = usePathname();
+  const onPro = path === '/admin/pro';
+  const onMod = path === '/admin/moderation';
   const main = tables.filter((x) => !x.internal);
   const system = tables.filter((x) => x.internal);
   const item = (on: boolean) =>
@@ -37,8 +39,8 @@ export function SidebarNav({ tables }: { tables: TableInfo[] }) {
       <li>
         <NavLink
           href="/admin"
-          aria-current={current === '' && !onPro ? 'page' : undefined}
-          className={item(current === '' && !onPro)}
+          aria-current={current === '' && !onPro && !onMod ? 'page' : undefined}
+          className={item(current === '' && !onPro && !onMod)}
         >
           <span className="flex items-center gap-2">
             <AdminIcon name="chart" className="size-4" />
@@ -57,6 +59,18 @@ export function SidebarNav({ tables }: { tables: TableInfo[] }) {
               ♛
             </span>
             Pro &amp; limits
+          </span>
+        </NavLink>
+      </li>
+      <li>
+        <NavLink
+          href="/admin/moderation"
+          aria-current={onMod ? 'page' : undefined}
+          className={item(onMod)}
+        >
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true">⚑</span>
+            Moderation
           </span>
         </NavLink>
       </li>

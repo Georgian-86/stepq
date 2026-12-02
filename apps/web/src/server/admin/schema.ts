@@ -489,4 +489,41 @@ begin
     grant select on stepq.blocked_terms to authenticated;
   end if;
 end $$;
+
+-- Help messages members send from the app (Profile → Help), and reported Community posts
+-- (stepq-app migration 20261202000000_production_readiness). Read-only views for the records
+-- list; admins act on them on the Moderation page through app.admin_* functions.
+--
+-- support_requests shows the member's sign-in email so an admin can reply. auth.users isn't
+-- readable by the authenticated role, so this view runs as its owner and returns rows only
+-- when the reader is an admin (the where clause); everyone else gets nothing.
+do $$
+begin
+  if to_regclass('app.support_requests') is not null then
+    grant usage on schema app to authenticated;
+    create or replace view stepq.support_requests as
+      select s.id, s.status, s.topic, s.message, p.display_name as name, p.username,
+        u.email, s.platform, s.app_version, s.created_at
+      from app.support_requests s
+      join app.profiles p on p.id = s.user_id
+      left join auth.users u on u.id = s.user_id
+      where (select stepq.is_admin());
+    revoke all on stepq.support_requests from public;
+    grant select on stepq.support_requests to authenticated;
+  end if;
+  if to_regclass('app.post_reports') is not null and to_regprocedure('app.admin_moderate_post(uuid, text)') is not null then
+    grant usage on schema app to authenticated;
+    create or replace view stepq.reported_posts with (security_invoker = true) as
+      select p.id, p.status, p.body, a.username as author, count(r.*)::int as reports,
+        count(r.*) filter (where p.reports_cleared_at is null or r.created_at > p.reports_cleared_at)::int as open_reports,
+        string_agg(distinct nullif(r.reason, ''), ', ') as reasons,
+        max(r.created_at) as last_report_at, p.created_at
+      from app.posts p
+      join app.post_reports r on r.post_id = p.id
+      join app.profiles a on a.id = p.author
+      group by p.id, a.username;
+    revoke all on stepq.reported_posts from public;
+    grant select on stepq.reported_posts to authenticated;
+  end if;
+end $$;
 `;
