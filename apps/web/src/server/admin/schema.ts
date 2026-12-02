@@ -526,4 +526,50 @@ begin
     grant select on stepq.reported_posts to authenticated;
   end if;
 end $$;
+
+-- Razorpay payments from the Android app (stepq-app migration 20261203000000_razorpay_payments):
+-- every order and charge, Pro subscriptions, unused credits and the price list. Read-only here;
+-- Razorpay and the app's Edge Functions write them. payments and razorpay_subscriptions show the
+-- member's name and sign-in email, so like support_requests they run as their owner and return
+-- rows only when the reader is an admin.
+do $$
+begin
+  if to_regclass('app.payments') is not null then
+    grant usage on schema app to authenticated;
+    create or replace view stepq.payments as
+      select pay.id, pay.status, pay.product, (pay.amount_paise / 100.0)::numeric(10, 2) as amount_inr,
+        pay.quantity, p.display_name as name, p.username, u.email, pay.live,
+        pay.razorpay_payment_id, pay.razorpay_order_id, pay.razorpay_subscription_id, pay.error,
+        pay.created_at, pay.paid_at, pay.user_id
+      from app.payments pay
+      left join app.profiles p on p.id = pay.user_id
+      left join auth.users u on u.id = pay.user_id
+      where (select stepq.is_admin());
+    revoke all on stepq.payments from public;
+    grant select on stepq.payments to authenticated;
+
+    create or replace view stepq.razorpay_subscriptions as
+      select s.subscription_id, s.status, s.product, s.current_end, s.cancel_at_period_end,
+        p.display_name as name, p.username, u.email, s.live, s.plan_id, s.created_at, s.updated_at, s.user_id
+      from app.razorpay_subscriptions s
+      left join app.profiles p on p.id = s.user_id
+      left join auth.users u on u.id = s.user_id
+      where (select stepq.is_admin());
+    revoke all on stepq.razorpay_subscriptions from public;
+    grant select on stepq.razorpay_subscriptions to authenticated;
+
+    create or replace view stepq.payment_credits with (security_invoker = true) as
+      select c.user_id, p.username, c.kind, c.balance, c.updated_at
+      from app.credits c join app.profiles p on p.id = c.user_id;
+    revoke all on stepq.payment_credits from public;
+    grant select on stepq.payment_credits to authenticated;
+
+    create or replace view stepq.price_list with (security_invoker = true) as
+      select product, label, (amount_paise / 100.0)::numeric(10, 2) as price_inr,
+        (compare_at_paise / 100.0)::numeric(10, 2) as was_inr, kind, period_months, updated_at
+      from app.price_list;
+    revoke all on stepq.price_list from public;
+    grant select on stepq.price_list to authenticated;
+  end if;
+end $$;
 `;

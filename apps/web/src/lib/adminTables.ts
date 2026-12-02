@@ -169,6 +169,52 @@ export const TABLES: Record<string, TableDef> = {
     ],
     filters: ['product_id', 'environment', 'auto_renew'],
   },
+  payments: {
+    label: 'Payments',
+    blurb:
+      'Razorpay payments from the Android app: Pro, extra QRun hostings (₹99) and streak restores (₹10). Read-only; only payments Razorpay confirmed are marked paid. Test-mode payments have live off.',
+    columns: [
+      'status',
+      'product',
+      'amount_inr',
+      'name',
+      'username',
+      'email',
+      'live',
+      'razorpay_payment_id',
+      'created_at',
+      'paid_at',
+    ],
+    filters: ['status', 'product', 'live'],
+  },
+  razorpay_subscriptions: {
+    label: 'Pro subscriptions (Razorpay)',
+    blurb:
+      'StepQ Pro bought on Android, ₹99 a month or ₹899 a year. Pro lasts until current_end while the subscription is paid up. Read-only; Razorpay sends renewals and cancellations.',
+    columns: [
+      'status',
+      'product',
+      'current_end',
+      'cancel_at_period_end',
+      'name',
+      'username',
+      'email',
+      'live',
+      'created_at',
+    ],
+    filters: ['status', 'product', 'cancel_at_period_end', 'live'],
+  },
+  payment_credits: {
+    label: 'Unused paid credits',
+    blurb: 'QRun hostings and streak restores members paid for and have not used yet.',
+    columns: ['username', 'kind', 'balance', 'updated_at'],
+    filters: ['kind'],
+  },
+  price_list: {
+    label: 'Prices',
+    blurb: 'What the app charges. Pro prices come from the Razorpay plans.',
+    columns: ['product', 'label', 'price_inr', 'was_inr', 'kind', 'period_months', 'updated_at'],
+  },
   blocked_terms: {
     label: 'Blocked words',
     blurb:
