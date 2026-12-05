@@ -4,7 +4,7 @@
  * postgres://postgres:postgres@127.0.0.1:5432/stepq_test); skipped without it. All server
  * tests live in this one file because they share that database.
  */
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -16,6 +16,61 @@ process.env.ACTION_SIGNING_SECRET = 'test-secret';
 process.env.SITE_URL = 'https://stepq.test';
 process.env.FOUNDER_INBOX = 'connect@stepq.in';
 process.env.MAIL_TRANSPORT = '';
+process.env.RAZORPAY_KEY_ID = 'rzp_test_KEY';
+process.env.RAZORPAY_KEY_SECRET = 'rzp-test-secret';
+process.env.RAZORPAY_WEBHOOK_SECRET = 'rzp-webhook-secret';
+process.env.RAZORPAY_API_URL = 'https://rzp.test/v1';
+
+/**
+ * A stand-in for Razorpay's API (orders, payments, capture), answering fetches to
+ * RAZORPAY_API_URL. `pay` plays the backer paying in Checkout and returns what Checkout hands
+ * back, signed with the key secret.
+ */
+const rzp = {
+  orders: new Map<string, { id: string; amount: number; currency: string; receipt: string }>(),
+  payments: new Map<
+    string,
+    { id: string; amount: number; currency: string; status: string; order_id: string }
+  >(),
+  seq: 0,
+  pay(orderId: string, opts: { status?: string; amount?: number } = {}) {
+    const order = this.orders.get(orderId)!;
+    const id = `pay_T${++this.seq}`;
+    const p = {
+      id,
+      amount: opts.amount ?? order.amount,
+      currency: 'INR',
+      status: opts.status ?? 'captured',
+      order_id: orderId,
+    };
+    this.payments.set(id, p);
+    const signature = createHmac('sha256', 'rzp-test-secret')
+      .update(`${orderId}|${id}`)
+      .digest('hex');
+    return { orderId, paymentId: id, signature, payment: p };
+  },
+};
+const realFetch = globalThis.fetch;
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = String(input instanceof Request ? input.url : input);
+  if (!url.startsWith('https://rzp.test/v1/')) return realFetch(input, init);
+  const auth = new Headers(init?.headers).get('authorization');
+  if (auth !== `Basic ${Buffer.from('rzp_test_KEY:rzp-test-secret').toString('base64')}`) {
+    return Response.json({ error: { description: 'Authentication failed' } }, { status: 401 });
+  }
+  const path = url.slice('https://rzp.test/v1'.length);
+  const body = init?.body ? JSON.parse(String(init.body)) : {};
+  if (init?.method === 'POST' && path === '/orders') {
+    const order = { id: `order_T${++rzp.seq}`, ...body };
+    rzp.orders.set(order.id, order);
+    return Response.json(order);
+  }
+  const m = /^\/payments\/([^/]+)(\/capture)?$/.exec(path);
+  const p = m && rzp.payments.get(m[1]!);
+  if (!p) return Response.json({ error: { description: 'Not found' } }, { status: 400 });
+  if (m![2]) p.status = 'captured';
+  return Response.json(p);
+}) as typeof fetch;
 
 const { closeDb, query, transaction } = await import('./db');
 const { handleCall } = await import('./http');
@@ -47,6 +102,23 @@ const {
   updateAdmin,
 } = await import('./admin/data');
 const { POST: trackPOST } = await import('../app/api/track/route');
+const { handleRazorpayWebhook } = await import('./handlers/razorpayWebhook');
+
+/** Sends a Razorpay webhook event, signed with the webhook secret unless told otherwise. */
+async function webhook(event: string, payment: object, signature?: string) {
+  const raw = JSON.stringify({ event, payload: { payment: { entity: payment } } });
+  const res = await handleRazorpayWebhook(
+    new Request('https://stepq.test/api/razorpay/webhook', {
+      method: 'POST',
+      headers: {
+        'x-razorpay-signature':
+          signature ?? createHmac('sha256', 'rzp-webhook-secret').update(raw).digest('hex'),
+      },
+      body: raw,
+    }),
+  );
+  return res.status;
+}
 
 let ipSeq = 0;
 /** Each call gets a fresh IP unless one is given, so rate limits only bite where tested. */
@@ -294,55 +366,189 @@ describe.skipIf(!url)('API on Postgres', () => {
     });
   });
 
-  describe('backing and the wall', () => {
-    it('records a pending backing, alerts the founder and returns the UPI link', async () => {
+  describe('backing and the wall (Razorpay)', () => {
+    /** Pay → Checkout → confirm, as the Fund StepQ page does. */
+    async function payAndConfirm(over: Record<string, unknown> = {}) {
+      const order = await ok('recordBacking', backing(over));
+      const { payment, ...paid } = rzp.pay(order.orderId);
+      await ok('confirmBacking', paid);
+      return { order, payment };
+    }
+    const row = async () =>
+      (
+        await query<any>(
+          'select status, wall_name, razorpay_order_id, razorpay_payment_id from stepq.backings',
+        )
+      ).rows[0];
+
+    it('records a pending backing with a Razorpay order for the amount, and no mail yet', async () => {
       const r = await ok('recordBacking', backing());
-      expect(r.amount).toBe(501);
-      expect(r.reference).toMatch(/^[A-Z0-9]+/);
-      expect(r.upiLink).toContain('am=501');
-      const [m] = await mails('backingAlert');
-      expect(m).toMatchObject({ to_addr: 'connect@stepq.in' });
-      expect(m!.props).toMatchObject({
-        name: 'Riya Sharma',
+      expect(r).toEqual({
+        reference: expect.stringMatching(/^[A-Z0-9]+/),
         amount: 501,
-        reference: r.reference,
-        showOnWall: true,
+        orderId: expect.stringMatching(/^order_/),
+        keyId: 'rzp_test_KEY',
       });
-      expect(m!.props.verifyUrl).toMatch(/^https:\/\/stepq\.test\/confirm\?token=/);
+      expect(r).not.toHaveProperty('upiLink');
+      expect(rzp.orders.get(r.orderId)).toMatchObject({
+        amount: 50100,
+        currency: 'INR',
+        receipt: r.reference,
+      });
+      expect(await row()).toMatchObject({
+        status: 'pending',
+        razorpay_order_id: r.orderId,
+        razorpay_payment_id: null,
+      });
+      expect(await mails('backingAlert')).toHaveLength(0);
     });
 
-    it('is idempotent on requestId (same reference, one row)', async () => {
+    it('is idempotent on requestId (same order, one row)', async () => {
       const d = backing();
       const a = await ok('recordBacking', d);
       expect(await ok('recordBacking', d)).toEqual(a);
       expect((await query('select 1 from stepq.backings')).rowCount).toBe(1);
     });
 
-    it('describe, then verify once (even concurrently): the wall lists the name once', async () => {
-      await ok('recordBacking', backing());
-      const token = tokenOf((await mails('backingAlert'))[0]!.props.verifyUrl);
-      expect(await ok('describeAction', { token })).toEqual({
-        kind: 'verifyBacking',
-        summary: expect.stringMatching(/^Verify ₹501 from Riya S\.? \(ref .+\)\?$/),
-        done: false,
+    it('confirming a paid order verifies it once (even concurrently) and alerts the founder', async () => {
+      const order = await ok('recordBacking', backing());
+      const { payment, ...paid } = rzp.pay(order.orderId);
+      const results = await Promise.all([ok('confirmBacking', paid), ok('confirmBacking', paid)]);
+      expect(results).toEqual([{ amount: 501 }, { amount: 501 }]);
+      expect(await ok('confirmBacking', paid)).toEqual({ amount: 501 });
+      expect(await row()).toMatchObject({
+        status: 'verified',
+        wall_name: 'Riya S.',
+        razorpay_payment_id: payment.id,
       });
-      await Promise.all([ok('confirmAction', { token }), ok('confirmAction', { token })]);
-      await ok('confirmAction', { token });
-      expect((await ok('describeAction', { token })).done).toBe(true);
+      const alerts = await mails('backingAlert');
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0]).toMatchObject({ to_addr: 'connect@stepq.in' });
+      expect(alerts[0]!.props).toMatchObject({
+        name: 'Riya Sharma',
+        amount: 501,
+        reference: order.reference,
+        paymentId: payment.id,
+        showOnWall: true,
+        adminUrl: 'https://stepq.test/admin',
+      });
       const wall = (await (await backersGET()).json()) as { names: string[] };
-      expect(wall.names).toHaveLength(1);
+      expect(wall.names).toEqual(['Riya S.']);
     });
 
-    it('keeps opted-out backers off the wall and lists others in verify order', async () => {
-      await ok('recordBacking', backing({ name: 'Hidden Person', showOnWall: false }));
-      await ok('recordBacking', backing({ name: 'Sam Rao' }));
-      await ok('recordBacking', backing({ name: 'Asha Iyer' }));
-      const [hidden, sam, asha] = (await mails('backingAlert')).map((m) =>
-        tokenOf(m.props.verifyUrl),
+    it('captures an authorized payment before marking it paid', async () => {
+      const order = await ok('recordBacking', backing());
+      const { payment, ...paid } = rzp.pay(order.orderId, { status: 'authorized' });
+      await ok('confirmBacking', paid);
+      expect(payment.status).toBe('captured');
+      expect((await row()).status).toBe('verified');
+    });
+
+    it('refuses a bad signature, another order, a wrong amount or an unpaid payment', async () => {
+      const order = await ok('recordBacking', backing());
+      const other = await ok('recordBacking', backing({ name: 'Sam Rao' }));
+      const { signature, paymentId } = rzp.pay(order.orderId);
+      const paid = { orderId: order.orderId, paymentId, signature };
+
+      const bad = await api('confirmBacking', { ...paid, signature: 'b'.repeat(64) });
+      expect(bad.status).toBe(403);
+      expect(bad.body.error.message).toMatch(/could not confirm this payment/);
+
+      // A real payment for one order can't be passed off as paying another.
+      const otherPaid = rzp.pay(other.orderId);
+      const swapped = await api('confirmBacking', {
+        orderId: order.orderId,
+        paymentId: otherPaid.paymentId,
+        signature: otherPaid.signature,
+      });
+      expect(swapped.status).toBe(403);
+
+      const short = rzp.pay(order.orderId, { amount: 100 });
+      expect((await api('confirmBacking', { ...short, payment: undefined })).status).toBe(500);
+
+      const failed = rzp.pay(order.orderId, { status: 'failed' });
+      expect((await api('confirmBacking', { ...failed, payment: undefined })).status).toBe(412);
+
+      const { rows } = await query<{ status: string }>(
+        'select status from stepq.backings order by created_at',
       );
-      for (const token of [asha!, hidden!, sam!]) await ok('confirmAction', { token });
+      expect(rows.map((r) => r.status)).toEqual(['pending', 'pending']);
+      expect(await mails('backingAlert')).toHaveLength(0);
+    });
+
+    it('the webhook marks a backing paid when the page never confirmed it', async () => {
+      const order = await ok('recordBacking', backing());
+      const { payment } = rzp.pay(order.orderId);
+      expect(await webhook('payment.captured', payment, 'c'.repeat(64))).toBe(401);
+      expect((await row()).status).toBe('pending');
+
+      expect(await webhook('payment.captured', payment)).toBe(200);
+      expect(await webhook('order.paid', payment)).toBe(200);
+      expect(await row()).toMatchObject({ status: 'verified', razorpay_payment_id: payment.id });
+      expect(await mails('backingAlert')).toHaveLength(1);
+
+      // Then the page confirms too: nothing changes.
+      await ok('confirmBacking', {
+        orderId: order.orderId,
+        paymentId: payment.id,
+        signature: createHmac('sha256', 'rzp-test-secret')
+          .update(`${order.orderId}|${payment.id}`)
+          .digest('hex'),
+      });
+      expect(await mails('backingAlert')).toHaveLength(1);
+    });
+
+    it("the webhook ignores orders that are not backings (the app's)", async () => {
+      const appPayment = {
+        id: 'pay_APP',
+        amount: 9900,
+        currency: 'INR',
+        status: 'authorized',
+        order_id: 'order_APP',
+      };
+      expect(await webhook('payment.authorized', appPayment)).toBe(200);
+      expect(appPayment.status).toBe('authorized');
+      expect(await webhook('payment.captured', { ...appPayment, status: 'captured' })).toBe(200);
+    });
+
+    it('keeps opted-out backers off the wall and lists others in payment order', async () => {
+      await payAndConfirm({ name: 'Asha Iyer' });
+      await payAndConfirm({ name: 'Hidden Person', showOnWall: false });
+      await payAndConfirm({ name: 'Sam Rao' });
       const wall = (await (await backersGET()).json()) as { names: string[] };
       expect(wall.names.map((n) => n.split(' ')[0])).toEqual(['Asha', 'Sam']);
+    });
+
+    it('without Razorpay keys, Pay says payments are unavailable and saves nothing', async () => {
+      const keep = process.env.RAZORPAY_KEY_SECRET;
+      delete process.env.RAZORPAY_KEY_SECRET;
+      try {
+        const r = await api('recordBacking', backing());
+        expect(r.status).toBe(412);
+        expect(r.body.error.message).toBe(
+          'Payments are not available right now. Please try again later.',
+        );
+      } finally {
+        process.env.RAZORPAY_KEY_SECRET = keep;
+      }
+      expect((await query('select 1 from stepq.backings')).rowCount).toBe(0);
+    });
+
+    it('older emailed verify links (UPI backings) still describe and verify once', async () => {
+      const order = await ok('recordBacking', backing());
+      const { rows } = await query<{ id: string }>('select id::text from stepq.backings');
+      const token = signToken({
+        k: 'verifyBacking',
+        id: rows[0]!.id,
+        exp: Date.now() + 60_000,
+      });
+      expect(await ok('describeAction', { token })).toEqual({
+        kind: 'verifyBacking',
+        summary: `Verify ₹501 from Riya S. (ref ${order.reference})?`,
+        done: false,
+      });
+      await ok('confirmAction', { token });
+      expect((await ok('describeAction', { token })).done).toBe(true);
     });
   });
 

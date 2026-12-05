@@ -1,4 +1,4 @@
-import { buildUpiLink, firstName, newReference } from '@stepq/core';
+import { firstName, newReference } from '@stepq/core';
 import {
   ambassadorInput,
   backingInput,
@@ -99,7 +99,11 @@ const handlers: Handlers = {
   recordBacking(data) {
     const { amount } = parse(backingInput, data);
     const reference = newReference();
-    return { reference, amount, upiLink: buildUpiLink({ amount, note: `StepQ ${reference}` }) };
+    // No Razorpay in a preview build: FundForm skips Checkout and nothing is charged.
+    return { reference, amount, orderId: 'order_preview', keyId: '' };
+  },
+  confirmBacking() {
+    throw new Error(PREVIEW_ACTION_ERROR);
   },
   describeAction() {
     throw new Error(PREVIEW_ACTION_ERROR);

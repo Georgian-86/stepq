@@ -105,7 +105,7 @@ We only collect what you type into a form on this site:
 - **Waitlist:** your name, email, gender, age group, country, the username you reserve, and where you came from (a referral or campaign link), if any.
 - **Join the team:** your name, email, phone, the role, an optional link (such as LinkedIn or a portfolio), why you want to join, and your résumé PDF.
 - **Become an ambassador:** your name, email, phone, city, Instagram handle, follower range, college or company, and your plan.
-- **Fund StepQ:** your name, phone, the amount, and whether to show your name on the backers wall. Payment happens in your own UPI app; we never see your UPI PIN, bank or card details.
+- **Fund StepQ:** your name, phone, the amount, and whether to show your name on the backers wall, plus the Razorpay order and payment ids. You pay in Razorpay's payment window (UPI, card, net banking or wallet); we never see your UPI PIN, bank or card details.
 - **Connect with the founder:** your name, email, optional phone, the topic and your message.
 
 Each form says what it is for before you send it. To stop abuse we keep a one-way hash of your IP address for a few minutes, never the address itself. Our hosting provider (Vercel) keeps short-lived server logs, which include IP addresses, for security.
@@ -144,6 +144,7 @@ Your data is stored in a database hosted by **Supabase in Mumbai, India**. We us
 - **Vercel** (website hosting), which may serve pages from outside India.
 - **Google**: Google Sign-In, Firebase Cloud Messaging (notifications) and Firebase Crashlytics (crash reports), which may process data outside India.
 - **Apple**: Sign in with Apple, if you use it.
+- **Razorpay** (payments: Fund StepQ on this site and StepQ Pro in the app), India. Razorpay's payment window loads only when you tap Pay.
 - **Resend** or our email provider, to send emails to the StepQ team and to you, which may process data outside India.
 
 Transfers outside India are made only to countries the Government of India has not restricted under section 16 of the DPDP Act.

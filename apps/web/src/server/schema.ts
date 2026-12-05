@@ -135,6 +135,12 @@ alter table stepq.waitlist add column if not exists country text;
 -- 2026-11-29: extra headers per mail (List-Unsubscribe on lifecycle emails).
 alter table stepq.mail add column if not exists headers jsonb;
 
+-- 2026-12-06: Fund StepQ is paid through Razorpay. Each backing gets the Razorpay order opened
+-- for it and, once paid, the payment id. Earlier (UPI) backings have neither.
+alter table stepq.backings add column if not exists razorpay_order_id text;
+alter table stepq.backings add column if not exists razorpay_payment_id text;
+create unique index if not exists backings_razorpay_order_id on stepq.backings (razorpay_order_id);
+
 -- 2026-11-24: which privacy notice each form showed when it was sent (DPDP Act s.5 and s.6).
 -- Added without a default, so earlier rows stay null rather than claiming a notice they never
 -- saw; the default then applies to new rows only. Bump it with POLICY_VERSION in content/legal.ts.

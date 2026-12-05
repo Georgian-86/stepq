@@ -1,4 +1,3 @@
-import { UPI_BASE } from '@stepq/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiFieldError } from './apiErrors';
 import { PREVIEW_ACTION_ERROR, PREVIEW_DELAY_MS, previewCall } from './previewApi';
@@ -118,7 +117,7 @@ describe('previewCall', () => {
     expect(res).toEqual({ firstName: 'Riya' });
   });
 
-  it('recordBacking returns a reference and a real UPI link for the amount', async () => {
+  it('recordBacking returns a reference and no real Razorpay order', async () => {
     const res = await settle(
       previewCall('recordBacking', {
         name: 'Riya Sharma',
@@ -131,9 +130,8 @@ describe('previewCall', () => {
     );
     expect(res.amount).toBe(500);
     expect(res.reference).toMatch(/^[A-Z2-9]{6}$/);
-    expect(res.upiLink.startsWith(UPI_BASE)).toBe(true);
-    expect(res.upiLink).toContain('am=500');
-    expect(res.upiLink).toContain(encodeURIComponent(`StepQ ${res.reference}`));
+    expect(res.orderId).toBe('order_preview');
+    expect(res.keyId).toBe('');
   });
 
   it('describeAction and confirmAction explain that the backend is not connected', async () => {

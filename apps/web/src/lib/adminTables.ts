@@ -110,8 +110,18 @@ export const TABLES: Record<string, TableDef> = {
   },
   backings: {
     label: 'Backings',
-    blurb: 'UPI backings. Verified backers who opted in appear on the backers wall.',
-    columns: ['name', 'status', 'amount', 'reference', 'phone', 'show_on_wall', 'created_at'],
+    blurb:
+      'Fund StepQ backings, paid through Razorpay (older ones over UPI). A paid backing is verified on its own; verified backers who opted in appear on the backers wall.',
+    columns: [
+      'name',
+      'status',
+      'amount',
+      'reference',
+      'razorpay_payment_id',
+      'phone',
+      'show_on_wall',
+      'created_at',
+    ],
     filters: ['show_on_wall'],
     status: {
       column: 'status',

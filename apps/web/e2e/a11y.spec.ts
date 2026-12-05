@@ -1,16 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { actionTokenFromMail, callFunction, readMail, resetDb } from './helpers/db';
+import { callFunction, resetDb, verifyBackingToken } from './helpers/db';
+import { fakeCheckout } from './helpers/razorpay';
 
 /**
  * Accessibility gates (spec §8): axe on every route and open modal (no serious or critical
  * violations), keyboard-only runs of the waitlist and founder flows, and no running animation
  * under prefers-reduced-motion.
  */
-
-const IPHONE_UA =
-  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
 test.beforeEach(async () => {
   await resetDb();
@@ -93,9 +91,7 @@ test.describe('axe: routes', () => {
       website: '',
       requestId: randomUUID(),
     });
-    await expect.poll(async () => (await readMail({ template: 'backingAlert' })).length).toBe(1);
-    const [alert] = await readMail({ template: 'backingAlert' });
-    await page.goto(`/confirm?token=${encodeURIComponent(actionTokenFromMail(alert!))}`);
+    await page.goto(`/confirm?token=${encodeURIComponent(await verifyBackingToken())}`);
     await expect(page.getByRole('button', { name: 'Confirm' })).toBeVisible();
     await expectNoSeriousViolations(page);
     await page.getByRole('button', { name: 'Confirm' }).click();
@@ -141,14 +137,18 @@ test.describe('axe: modals', () => {
     await expectNoSeriousViolations(page);
   });
 
-  test('W07 pay with UPI (desktop)', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'the QR modal is the desktop flow');
+  test('W06 after closing Razorpay Checkout', async ({ page }) => {
+    await fakeCheckout(page);
     await page.goto('/fund');
     const form = page.getByRole('form', { name: 'Your details' });
     await form.getByLabel('Name', { exact: true }).fill('Riya Sharma');
     await form.getByLabel('Contact number').fill('+91 98765 43210');
-    await form.getByRole('button', { name: 'Pay ₹501 with UPI' }).click();
-    await expect(page.getByRole('dialog', { name: 'Scan to pay ₹501' })).toBeVisible();
+    await form.getByRole('button', { name: 'Pay ₹501' }).click();
+    await page
+      .getByRole('dialog', { name: 'Razorpay Checkout' })
+      .getByRole('button', { name: 'Close (test)' })
+      .click();
+    await expect(form.getByRole('status')).toContainText('Payment cancelled');
     await expectNoSeriousViolations(page);
   });
 
@@ -159,20 +159,6 @@ test.describe('axe: modals', () => {
     await expect(
       page.getByRole('navigation').getByRole('link', { name: 'Fund StepQ' }),
     ).toBeVisible();
-    await expectNoSeriousViolations(page);
-  });
-});
-
-test.describe('axe: M01 iOS UPI sheet', () => {
-  test.use({ userAgent: IPHONE_UA, viewport: { width: 390, height: 844 } });
-
-  test('M01 sheet', async ({ page }) => {
-    await page.goto('/fund');
-    const form = page.getByRole('form', { name: 'Your details' });
-    await form.getByLabel('Name', { exact: true }).fill('Riya Sharma');
-    await form.getByLabel('Contact number').fill('+91 98765 43210');
-    await form.getByRole('button', { name: 'Pay ₹501 with UPI' }).click();
-    await expect(page.getByRole('dialog', { name: 'Pay ₹501 with' })).toBeVisible();
     await expectNoSeriousViolations(page);
   });
 });

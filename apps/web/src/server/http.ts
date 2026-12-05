@@ -4,7 +4,7 @@ import { query, transaction } from './db';
 import { ApiError, HTTP_STATUS, loggable } from './errors';
 import { confirmAction, describeAction } from './handlers/actions';
 import { submitAmbassador } from './handlers/ambassador';
-import { recordBacking } from './handlers/backing';
+import { confirmBacking, recordBacking } from './handlers/backing';
 import { sendFounderMessage } from './handlers/founder';
 import {
   describeParentConsent,
@@ -26,6 +26,7 @@ export const HANDLERS: { [K in ApiName]: Handler<K> } = {
   submitTeamApplication,
   submitAmbassador,
   recordBacking,
+  confirmBacking,
   sendFounderMessage,
   describeAction,
   confirmAction,

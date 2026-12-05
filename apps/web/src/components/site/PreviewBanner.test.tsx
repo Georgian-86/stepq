@@ -32,7 +32,7 @@ describe('PreviewBanner', () => {
     const PreviewBanner = await load('1');
     render(<PreviewBanner />);
     expect(screen.getByRole('note')).toHaveTextContent(
-      "Preview — forms don't save anything yet. UPI payments made here are real.",
+      "Preview — forms don't save anything yet. Pay takes no payment here.",
     );
   });
 

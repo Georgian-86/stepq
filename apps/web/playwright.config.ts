@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { BASE_URL, DATABASE_URL } from './e2e/helpers/db';
+import { RAZORPAY_E2E_ENV, RAZORPAY_MOCK_URL } from './e2e/helpers/razorpay';
 
 /**
  * End-to-end tests against a local Postgres. Run from the repo root with `pnpm e2e`, which
@@ -43,19 +44,28 @@ export default defineConfig({
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
     },
   ],
-  webServer: {
-    command: `pnpm build && pnpm start -p ${PORT}`,
-    url: BASE_URL,
-    timeout: 300_000,
-    // Always a fresh build: a leftover server would test stale code.
-    reuseExistingServer: false,
-    env: {
-      DATABASE_URL,
-      ACTION_SIGNING_SECRET: 'e2e-signing-secret',
-      SITE_URL: BASE_URL,
-      MAIL_TRANSPORT: 'log',
-      NEXT_PUBLIC_PREVIEW_MODE: '',
-      NEXT_PUBLIC_PUBLIC_POLL_MS: '1000',
+  webServer: [
+    {
+      // Razorpay's API, played locally (no network, no real keys).
+      command: `node e2e/helpers/razorpayMock.mjs ${new URL(RAZORPAY_MOCK_URL).port}`,
+      url: `${RAZORPAY_MOCK_URL}/health`,
+      reuseExistingServer: false,
     },
-  },
+    {
+      command: `pnpm build && pnpm start -p ${PORT}`,
+      url: BASE_URL,
+      timeout: 300_000,
+      // Always a fresh build: a leftover server would test stale code.
+      reuseExistingServer: false,
+      env: {
+        DATABASE_URL,
+        ACTION_SIGNING_SECRET: 'e2e-signing-secret',
+        SITE_URL: BASE_URL,
+        MAIL_TRANSPORT: 'log',
+        NEXT_PUBLIC_PREVIEW_MODE: '',
+        NEXT_PUBLIC_PUBLIC_POLL_MS: '1000',
+        ...RAZORPAY_E2E_ENV,
+      },
+    },
+  ],
 });

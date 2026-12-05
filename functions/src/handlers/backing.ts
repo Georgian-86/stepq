@@ -1,5 +1,5 @@
 import { buildUpiLink, newReference } from '@stepq/core';
-import { backingInput, type Api } from '@stepq/schemas';
+import { backingInput } from '@stepq/schemas';
 import { FieldValue } from 'firebase-admin/firestore';
 import { onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { FOUNDER_INBOX, SITE_URL } from '../config';
@@ -20,7 +20,13 @@ const istFormat = new Intl.DateTimeFormat('en-IN', {
   timeStyle: 'short',
 });
 
-export async function recordBackingHandler(req: Req): Promise<Api['recordBacking']['out']> {
+/**
+ * What this retired backend returned (a UPI link). The live site (apps/web) now opens a Razorpay
+ * order instead, so the shared Api type no longer describes this handler.
+ */
+type LegacyBackingOut = { reference: string; amount: number; upiLink: string };
+
+export async function recordBackingHandler(req: Req): Promise<LegacyBackingOut> {
   const input = parseOrThrow(backingInput, req.data);
   await enforceRateLimit(req, 'backing', 10, 600);
 
