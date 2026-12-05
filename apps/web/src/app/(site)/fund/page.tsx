@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import { GUTTER } from '@/components/site/links';
 import { FundForm } from '@/features/fund/FundForm';
-import { ScanToPayCard } from '@/features/fund/ScanToPayCard';
 
 export const metadata: Metadata = {
   title: 'Fund StepQ',
   description:
-    'Back StepQ with any amount over UPI. Once StepQ verifies your payment, your name joins the sponsor wall.',
+    'Back StepQ with any amount through Razorpay. Once your payment goes through, your name joins the sponsor wall.',
 };
 
 const STEPS = [
@@ -15,23 +14,23 @@ const STEPS = [
     body: 'Your name, contact number and the amount you want to give.',
   },
   {
-    title: 'Pay with any UPI app',
-    body: 'On your phone, Pay opens your UPI app. On a computer, scan the QR code.',
+    title: 'Pay securely with Razorpay',
+    body: 'Pay opens Razorpay. Pay with any UPI app, a card, net banking or a wallet.',
   },
   {
-    title: 'StepQ verifies your payment',
-    body: 'StepQ checks each payment and contacts you on the number you gave.',
+    title: 'Your payment is verified',
+    body: 'Razorpay confirms it to StepQ straight away. StepQ may contact you on the number you gave.',
   },
 ];
 
-/** W06 Fund StepQ (`10:337`), with W07 / M01 opened by Pay. */
+/** W06 Fund StepQ (`10:337`); Pay opens Razorpay Checkout. */
 export default function FundPage() {
   return (
     <section aria-labelledby="fund-page-title" className="bg-mango-soft">
-      {/* lg+: intro and scan card on the left, form on the right (Figma). Below lg the form
-          comes right after the intro and the scan card last. */}
+      {/* lg+: intro on the left, form on the right (Figma). Below lg the form comes after the
+          intro. */}
       <div
-        className={`mx-auto grid max-w-[1440px] grid-cols-1 gap-[40px] py-[48px] lg:grid-cols-[minmax(0,1fr)_520px] lg:grid-rows-[auto_1fr] lg:gap-x-[64px] lg:gap-y-l lg:pt-[88px] lg:pb-[96px] ${GUTTER}`}
+        className={`mx-auto grid max-w-[1440px] grid-cols-1 gap-[40px] py-[48px] lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-x-[64px] lg:pt-[88px] lg:pb-[96px] ${GUTTER}`}
       >
         <div className="flex min-w-0 flex-col gap-l lg:col-start-1 lg:row-start-1">
           <h1
@@ -41,7 +40,7 @@ export default function FundPage() {
             Fund StepQ
           </h1>
           <p className="type-web-lead text-muted">
-            Back StepQ with any amount. Once StepQ verifies your payment, your name joins the
+            Back StepQ with any amount. Once your payment goes through, your name joins the
             sponsor wall (if you choose to show it).
           </p>
           <ol className="flex flex-col gap-l">
@@ -61,11 +60,8 @@ export default function FundPage() {
             ))}
           </ol>
         </div>
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
           <FundForm />
-        </div>
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
-          <ScanToPayCard />
         </div>
       </div>
     </section>

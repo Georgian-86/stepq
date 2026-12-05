@@ -37,6 +37,17 @@ export const env = {
   lifecycleEmails: () => read('LIFECYCLE_EMAILS'),
   /** Where email buttons send members: a page that opens the app or its store listing. */
   appUrl: () => read('APP_URL', read('SITE_URL', 'https://stepq.in')).replace(/\/+$/, ''),
+  /**
+   * Razorpay (Fund StepQ): the key id (rzp_test_… / rzp_live_…; public, it is sent to Checkout),
+   * its secret, and the secret typed in when adding this site's webhook in Razorpay. The secrets
+   * stay on the server. RAZORPAY_API_URL is only for tests (a local stand-in for Razorpay).
+   */
+  razorpay: () => ({
+    keyId: read('RAZORPAY_KEY_ID'),
+    keySecret: read('RAZORPAY_KEY_SECRET'),
+    webhookSecret: read('RAZORPAY_WEBHOOK_SECRET'),
+    apiUrl: read('RAZORPAY_API_URL', 'https://api.razorpay.com/v1').replace(/\/+$/, ''),
+  }),
   smtp: () => ({
     host: read('SMTP_HOST'),
     port: Number(read('SMTP_PORT', '465')),

@@ -1,6 +1,6 @@
 import type { ActionKind } from './actions';
 import type { AmbassadorInput } from './ambassador';
-import type { BackingInput } from './backing';
+import type { BackingInput, ConfirmBackingInput } from './backing';
 import type { FounderMessageInput } from './founder';
 import type { RequestParentConsentInput, RespondParentConsentInput } from './parentConsent';
 import type { TeamApplicationInput } from './team';
@@ -20,8 +20,10 @@ export interface Api {
   submitAmbassador: { in: AmbassadorInput; out: { firstName: string } };
   recordBacking: {
     in: BackingInput;
-    out: { reference: string; amount: number; upiLink: string };
+    /** The Razorpay order to open Checkout with (amount in rupees; keyId is public). */
+    out: { reference: string; amount: number; orderId: string; keyId: string };
   };
+  confirmBacking: { in: ConfirmBackingInput; out: { amount: number } };
   sendFounderMessage: { in: FounderMessageInput; out: { firstName: string } };
   describeAction: {
     in: { token: string };

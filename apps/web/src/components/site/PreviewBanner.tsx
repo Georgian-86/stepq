@@ -6,7 +6,7 @@ import { GUTTER } from './links';
 
 /**
  * Preview builds only (`NEXT_PUBLIC_PREVIEW_MODE=1`): a slim note above the nav, scrolling
- * with the page. On the fund pages it adds that the UPI hand-off still pays for real.
+ * with the page. On the fund pages it adds that Pay takes no payment there.
  */
 export function PreviewBanner() {
   const pathname = usePathname();
@@ -16,7 +16,7 @@ export function PreviewBanner() {
   return (
     <p role="note" className={`type-web-small bg-mango-soft py-s text-center text-ink ${GUTTER}`}>
       Preview — forms don&apos;t save anything yet.
-      {fund && ' UPI payments made here are real.'}
+      {fund && ' Pay takes no payment here.'}
     </p>
   );
 }

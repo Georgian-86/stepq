@@ -47,7 +47,15 @@ const nextConfig: NextConfig = {
     if (process.env.NEXT_PUBLIC_PREVIEW_MODE === '1') {
       headers.push({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
     }
-    return [{ source: '/:path*', headers }];
+    return [
+      { source: '/:path*', headers },
+      // Razorpay Checkout opens some payment methods (net banking, some wallets) in a pop-up
+      // that reports back to this page: on /fund only, keep that link to pop-ups this page opens.
+      {
+        source: '/fund',
+        headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' }],
+      },
+    ];
   },
 };
 

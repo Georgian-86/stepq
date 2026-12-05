@@ -1,5 +1,5 @@
 import { backingInput } from '@stepq/schemas';
-import { PREVIEW_MODE, PREVIEW_NOTHING_SAVED, PREVIEW_UPI_NOTE } from '@/lib/preview';
+import { PREVIEW_MODE, PREVIEW_NOTHING_SAVED } from '@/lib/preview';
 
 const amountSchema = backingInput.shape.amount;
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
@@ -21,9 +21,9 @@ export function isValidAmount(amount: unknown): amount is number {
   return amountSchema.safeParse(amount).success;
 }
 
-/** W06 button: `Pay ₹{amount} with UPI` once a valid amount is chosen. */
+/** W06 button: `Pay ₹{amount}` once a valid amount is chosen. */
 export function payLabel(amount: unknown): string {
-  return isValidAmount(amount) ? `Pay ${formatInr(amount)} with UPI` : 'Pay with UPI';
+  return isValidAmount(amount) ? `Pay ${formatInr(amount)}` : 'Pay';
 }
 
 export function thankYouHref(amount: number): string {
@@ -32,8 +32,8 @@ export function thankYouHref(amount: number): string {
 
 /** W08 sentence (`10:737`); the amount is left out unless `?amount=` is a valid whole number. */
 export function thankYouMessage(amountParam: string | null): string {
-  if (PREVIEW_MODE) return `${PREVIEW_NOTHING_SAVED} ${PREVIEW_UPI_NOTE}`;
+  if (PREVIEW_MODE) return `${PREVIEW_NOTHING_SAVED} No payment was taken.`;
   const n = amountParam && /^\d+$/.test(amountParam) ? Number(amountParam) : undefined;
   const of = isValidAmount(n) ? ` of ${formatInr(n)}` : '';
-  return `We have recorded your payment${of}. Once StepQ verifies it, your name will join the sponsor wall if you chose to show it.`;
+  return `We have recorded your payment${of}. It is verified, so your name is on the sponsor wall if you chose to show it.`;
 }

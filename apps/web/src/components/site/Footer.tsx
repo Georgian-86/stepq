@@ -19,6 +19,24 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Launch-site badges, shown as given by Fazier and Produk.co, at the very end of the footer. */
+const LAUNCH_BADGES = [
+  {
+    href: 'https://fazier.com/launches/stepq.in',
+    src: 'https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light',
+    alt: 'Fazier badge',
+    width: 120,
+    height: undefined,
+  },
+  {
+    href: 'https://produk.co/en/stepq?ref=badge',
+    src: 'https://produk.co/en/badge/stepq.svg',
+    alt: 'StepQ on Produk.co',
+    width: 220,
+    height: 54,
+  },
+] as const;
+
 /** Web footer (Figma `9:44`). Press kit stays hidden until it exists; null socials are hidden. */
 export function Footer({ content = site }: { content?: SiteContent }) {
   const socials: [label: string, href: string][] = [];
@@ -116,6 +134,20 @@ export function Footer({ content = site }: { content?: SiteContent }) {
           </p>
           <CountingChoice />
         </div>
+        <ul aria-label="StepQ on launch sites" className="flex flex-wrap items-center gap-m">
+          {LAUNCH_BADGES.map((b) => (
+            <li key={b.href}>
+              <a
+                href={b.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center"
+              >
+                <img src={b.src} alt={b.alt} width={b.width} height={b.height} loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

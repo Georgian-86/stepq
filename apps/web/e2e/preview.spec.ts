@@ -20,7 +20,7 @@ test('every page is noindex and shows the preview banner above the nav', async (
     expect(bannerBox!.y + bannerBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
   }
   await page.goto('/fund');
-  await expect(banner(page)).toContainText('UPI payments made here are real.');
+  await expect(banner(page)).toContainText('Pay takes no payment here.');
 });
 
 test('join → W02 → reserve a username → W03, with a zero live count', async ({ page }) => {
@@ -78,15 +78,23 @@ test('founder message → W17', async ({ page }) => {
   await expect(sent).toContainText('Thanks, Riya. Preview: nothing was saved or emailed.');
 });
 
-test('the UPI hand-off warns that payments are real and not recorded', async ({ page }) => {
+test('Pay skips Razorpay in a preview and says no payment was taken', async ({ page }) => {
+  const razorpay: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('razorpay')) razorpay.push(r.url());
+  });
   await page.goto('/fund');
+  await expect(
+    page.getByText('Preview: Pay skips the payment. Nothing is charged or saved.'),
+  ).toBeVisible();
   await page.getByLabel('Name', { exact: true }).fill('Riya Sharma');
   await page.getByLabel('Contact number').fill('98765 43210');
-  // Desktop: W07 QR modal. Mobile (Android UA): the inline "Open UPI app" state.
-  await page.getByRole('button', { name: 'Pay ₹501 with UPI' }).click();
-  await expect(
-    page.getByText("Preview: UPI payments made here are real and won't be recorded."),
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Pay ₹501' }).click();
+  await expect(page).toHaveURL(/\/fund\/thank-you\?amount=501$/);
+  await expect(page.getByRole('main')).toContainText(
+    'Preview: nothing was saved or emailed. No payment was taken.',
+  );
+  expect(razorpay).toEqual([]);
 });
 
 test('the waitlist pop-up opens after 5 s on any page and joins into W02', async ({ page }) => {
