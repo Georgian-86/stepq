@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
+import { CookieNotice } from '@/components/site/CookieNotice';
 import { Footer } from '@/components/site/Footer';
 import { Nav } from '@/components/site/Nav';
 import { PreviewBanner } from '@/components/site/PreviewBanner';
@@ -24,6 +25,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       </main>
       <Footer />
       <Tracker />
+      <CookieNotice />
       {/* W16/W17 on every page (`?modal=founder`, e.g. footer "Collaborate with us"). */}
       <Suspense fallback={null}>
         <FounderModal />

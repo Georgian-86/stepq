@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { countingAllowed, setCountingOptOut } from './Tracker';
 
 /**
- * Footer control for the site's anonymous visit counting (see Tracker). It sets no cookie; the
+ * The /cookies page's control for the site's anonymous visit counting (see Tracker). It sets no cookie; the
  * choice is kept in this browser's local storage.
  */
 export function CountingChoice() {

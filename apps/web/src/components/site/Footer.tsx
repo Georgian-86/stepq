@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { site, type SiteContent } from '@/content/site';
-import { CountingChoice } from './CountingChoice';
 import { ModalLink } from './ModalLink';
 import { GUTTER, HIT_44, WAITLIST_HREF } from './links';
 import { Wordmark } from './Wordmark';
@@ -143,18 +142,8 @@ export function Footer({ content = site }: { content?: SiteContent }) {
             </Column>
           </div>
         </div>
-        <div className="type-web-small flex flex-col gap-s border-t border-line pt-[20px] text-muted md:flex-row md:justify-between">
-          <p>
-            © 2026 StepQ. Made in India.{' '}
-            <Link href="/cookies" className={`text-deep underline ${HIT_44}`}>
-              Cookie policy
-            </Link>
-            {' · '}
-            <Link href="/delete-account" className={`text-deep underline ${HIT_44}`}>
-              Delete your account
-            </Link>
-          </p>
-          <CountingChoice />
+        <div className="type-web-small border-t border-line pt-[20px] text-muted">
+          <p>© 2026 StepQ. Made in India.</p>
         </div>
       </div>
     </footer>
