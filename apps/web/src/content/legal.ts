@@ -114,11 +114,13 @@ Each form says what it is for before you send it. To stop abuse we keep a one-wa
 
 We do **not** use advertising or tracking cookies, and no third-party scripts track you here. The site uses:
 
-- your browser's session storage, to remember a form you just sent (cleared when you close the tab), and local storage, only to remember your answer to the cookie notice and whether you turned visit counting off;
+- your browser's session storage, to remember a form you just sent (cleared when you close the tab), and local storage, only to remember your answer to the cookie banner;
 - two sign-in cookies, only for StepQ admins and only on /admin;
-- anonymous counting of page visits and button or link clicks (the page, what was clicked and the site that linked here), with no cookie and nothing that identifies you. You can turn it off in the cookie notice or on our Cookie policy page, and we skip it when your browser sends Global Privacy Control or Do Not Track.
+- anonymous counting of page visits and button or link clicks (the page, what was clicked and the site that linked here), with no cookie and nothing that identifies you, **only if you accept it** in the cookie banner. You can change your answer on our Cookie policy page, and we skip counting when your browser sends Global Privacy Control or Do Not Track.
 
-Each item, how long it lasts and how to remove it is listed in our [Cookie policy](/cookies). A short cookie notice says this when you first visit.
+When you answer the cookie banner, we record your answer (accept or decline), the banner version, the page and the time, with a random ID your browser makes for itself, so we can show what you agreed to. We don't record your IP address or anything else that identifies you.
+
+Each item, how long it lasts and how to remove it is listed in our [Cookie policy](/cookies). A cookie banner asks for your choice when you first visit.
 
 # Why we use it, and on what basis
 
@@ -332,7 +334,7 @@ If you are not satisfied with our answer, you can complain to the **Data Protect
 export const COOKIE_POLICY = `
 # Summary
 
-stepq.in uses **no advertising, analytics or tracking cookies** and loads no third-party trackers. The only cookies are for StepQ admins signing in to /admin. A few items are kept in your browser's own storage so the site works as you expect. All of them are strictly necessary or are a choice you made, so we don't need to ask before setting them. A short notice tells you this on your first visit, and lets you turn off visit counting. Last updated ${POLICY_DATE}.
+stepq.in uses **no advertising, analytics or tracking cookies** and loads no third-party trackers. The only cookies are for StepQ admins signing in to /admin. A few items are kept in your browser's own storage so the site works as you expect. On your first visit a banner asks whether we may count your visits anonymously; nothing is counted unless you accept, and you can change your answer at the top of this page. Last updated ${POLICY_DATE}.
 
 # Cookies
 
@@ -345,15 +347,10 @@ stepq.in uses **no advertising, analytics or tracking cookies** and loads no thi
 
 # Browser storage (not cookies)
 
-### stepq.cookieNotice (local storage)
+### stepq.consent (local storage)
 
-- **What:** remembers that you answered the cookie notice, so it doesn't show again.
-- **How long:** until you clear your browser's site data.
-
-### stepq.noCount (local storage)
-
-- **What:** remembers that you turned off anonymous visit counting, in the cookie notice or at the top of this page.
-- **How long:** until you turn counting back on or clear your browser's site data.
+- **What:** your answer to the cookie banner (accept or decline), when you gave it, the banner version and a random ID your browser made, so the banner doesn't show again. The same answer and ID are recorded on our server as proof of your choice, with no IP address or other detail that identifies you.
+- **How long:** until you clear your browser's site data. If the banner changes, we ask again.
 
 ### Form confirmations (session storage)
 
@@ -362,7 +359,7 @@ stepq.in uses **no advertising, analytics or tracking cookies** and loads no thi
 
 # Anonymous visit counting
 
-We count page views and clicks on links and buttons to see which pages help people. This uses no cookie or storage, and keeps only the page, what was clicked and the website that linked here, never your IP address or anything that identifies you. It's off when your browser sends Global Privacy Control or Do Not Track, or when you turn it off in the cookie notice or at the top of this page.
+We count page views and clicks on links and buttons to see which pages help people. It happens **only if you accept** in the cookie banner or at the top of this page. It uses no cookie, and keeps only the page, what was clicked and the website that linked here, never your IP address or anything that identifies you. It stays off when your browser sends Global Privacy Control or Do Not Track.
 
 # The StepQ app
 

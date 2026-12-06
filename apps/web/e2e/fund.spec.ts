@@ -27,6 +27,11 @@ test('the page has no UPI QR code or UPI ID: Razorpay is the only way to pay', a
   expect(await page.evaluate(() => 'Razorpay' in window)).toBe(false);
   const res = await page.request.get('/fund');
   expect(res.headers()['cross-origin-opener-policy']).toBe('same-origin-allow-popups');
+  // Checkout posts the card OTP / net banking form from this page into its pop-up.
+  expect(res.headers()['content-security-policy']).toContain(
+    "form-action 'self' https://*.razorpay.com",
+  );
+  expect(res.headers()['content-security-policy']).not.toContain("form-action 'self';");
 });
 
 test('pick ₹251 → Razorpay Checkout → paid → thank-you; verified, on the wall, founder told', async ({

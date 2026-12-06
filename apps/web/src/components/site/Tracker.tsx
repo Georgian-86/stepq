@@ -3,30 +3,16 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { PREVIEW_MODE } from '@/lib/preview';
-
-const OPT_OUT_KEY = 'stepq.noCount';
+import { readConsent } from './consent';
 
 /**
- * False when this browser asked not to be counted: the cookie notice or /cookies, Global Privacy
- * Control, or Do Not Track.
+ * True only when this browser accepted in the cookie banner (or on /cookies) and does not send
+ * Global Privacy Control or Do Not Track. Nothing is counted before a choice is made.
  */
 export function countingAllowed(): boolean {
-  try {
-    if (window.localStorage.getItem(OPT_OUT_KEY) === '1') return false;
-  } catch {
-    // Storage blocked: fall through to the browser signals.
-  }
+  if (readConsent()?.choice !== 'accepted') return false;
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
   return !(nav.globalPrivacyControl === true || nav.doNotTrack === '1');
-}
-
-export function setCountingOptOut(optOut: boolean) {
-  try {
-    if (optOut) window.localStorage.setItem(OPT_OUT_KEY, '1');
-    else window.localStorage.removeItem(OPT_OUT_KEY);
-  } catch {
-    // Storage blocked: nothing to remember.
-  }
 }
 
 function send(event: { kind: 'view' | 'click'; path: string; label?: string; referrer?: string }) {
@@ -52,8 +38,8 @@ function labelOf(el: HTMLElement): string {
 
 /**
  * Anonymous page views and link / button clicks for the admin Stats page (see /api/track):
- * no cookies, no identifiers. Off in preview builds, which have no backend, and for anyone who
- * opted out (see countingAllowed).
+ * no cookies, no identifiers. Off in preview builds, which have no backend, and unless the
+ * visitor accepted in the cookie banner (see countingAllowed).
  */
 export function Tracker() {
   const path = usePathname();

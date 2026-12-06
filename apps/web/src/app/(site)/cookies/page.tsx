@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CountingChoice } from '@/components/site/CountingChoice';
+import { ConsentSettings } from '@/components/site/ConsentSettings';
 import { COOKIE_POLICY } from '@/content/legal';
 import { LegalPage } from '@/features/privacy/PrivacyPolicy';
 
@@ -13,12 +13,8 @@ export default function CookiesPage() {
     <LegalPage
       title="Cookie policy"
       markdown={COOKIE_POLICY}
-      // Where the choice made in the cookie notice can be changed later.
-      intro={
-        <div className="type-web-body text-ink">
-          <CountingChoice />
-        </div>
-      }
+      // Where the choice made in the cookie banner can be changed later.
+      intro={<ConsentSettings />}
     />
   );
 }

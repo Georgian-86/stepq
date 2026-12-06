@@ -102,6 +102,7 @@ const {
   updateAdmin,
 } = await import('./admin/data');
 const { POST: trackPOST } = await import('../app/api/track/route');
+const { POST: consentPOST } = await import('../app/api/consent/route');
 const { handleRazorpayWebhook } = await import('./handlers/razorpayWebhook');
 
 /** Sends a Razorpay webhook event, signed with the webhook secret unless told otherwise. */
@@ -1057,6 +1058,50 @@ describe.skipIf(!url)('API on Postgres', () => {
       expect(site.referrers).toEqual([{ label: 'www.instagram.com', count: 1 }]);
       expect((await asUser(stranger, (c) => readSite(c, 7)))!.views).toEqual([0, 0, 0, 0, 0, 0, 0]);
       expect(await asAdmin(stranger, (c) => readSite(c, 7))).toBeNull();
+    });
+
+    it('records cookie consent choices for admins only, and rejects malformed ones', async () => {
+      const consent = (body: unknown) =>
+        consentPOST(
+          new Request('https://stepq.test/api/consent', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body),
+          }),
+        );
+      const id = '3f1c2b9a-7d4e-4c1a-9b2f-0a1b2c3d4e5f';
+      const base = { id, version: '2026-12-06', path: '/fund?ref=x' };
+      expect((await consent({ ...base, choice: 'declined', source: 'banner' })).status).toBe(204);
+      expect((await consent({ ...base, choice: 'accepted', source: 'settings' })).status).toBe(204);
+      expect(
+        (await consent({ ...base, id: 'nope', choice: 'accepted', source: 'banner' })).status,
+      ).toBe(400);
+      expect((await consent({ ...base, choice: 'maybe', source: 'banner' })).status).toBe(400);
+      expect((await consent({ ...base, choice: 'accepted', source: 'x' })).status).toBe(400);
+      expect(
+        (
+          await query(
+            'select consent_id, choice, policy_version, source, path from stepq.cookie_consents order by id',
+          )
+        ).rows,
+      ).toEqual([
+        {
+          consent_id: id,
+          choice: 'declined',
+          policy_version: '2026-12-06',
+          source: 'banner',
+          path: '/fund',
+        },
+        {
+          consent_id: id,
+          choice: 'accepted',
+          policy_version: '2026-12-06',
+          source: 'settings',
+          path: '/fund',
+        },
+      ]);
+      expect((await asUser(admin, (c) => readTable(c, 'cookie_consents'))).total).toBe(2);
+      expect((await asUser(stranger, (c) => readTable(c, 'cookie_consents'))).total).toBe(0);
     });
 
     it('skips the admin DDL once applied, and checks admin access once per query', async () => {
