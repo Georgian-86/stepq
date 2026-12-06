@@ -152,15 +152,18 @@ describe('notification templates', () => {
         phone: '+919812345678',
         amount: 501,
         reference: 'REF123',
-        createdAtIst: '23 Oct 2026, 6:30 pm IST',
+        paymentId: 'pay_ABC123',
+        paidAtIst: '23 Oct 2026, 6:30 pm IST',
         showOnWall: true,
-        verifyUrl: 'https://stepq.in/verify?t=abc',
+        adminUrl: 'https://stepq.in/admin',
       },
       opts,
     );
     expect(r.subject).toBe('New backing: ₹501 from Ravi');
     expect(r.html).toContain('₹501');
-    expect(r.html).toContain('https://stepq.in/verify?t=abc');
+    expect(r.html).toContain('paid ₹501 through Razorpay');
+    expect(r.html).toContain('href="https://stepq.in/admin"');
+    expect(r.html).toContain('pay_ABC123');
     expect(r.html).toContain('REF123');
     expect(r.html).toContain('23 Oct 2026, 6:30 pm IST');
   });

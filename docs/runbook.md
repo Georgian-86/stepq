@@ -24,7 +24,7 @@ server's own connection can read them. See them in Supabase → Table Editor →
 | `waitlist` | Everyone who joined, their position and reserved username |
 | `team_applications` | Join-the-team applications, résumé PDF included |
 | `ambassador_applications` | Ambassador applications (`status` pending / approved) |
-| `backings` | Fund StepQ backings (`status` pending / verified, `wall_name` when on the wall) |
+| `backings` | Fund StepQ backings (`status` pending / verified, `wall_name` when on the wall, `razorpay_order_id` / `razorpay_payment_id`) |
 | `founder_messages` | Connect-with-the-founder messages |
 | `mail` | Every email sent or waiting (`status` queued / sent / failed, `last_error`) |
 | `stats` | The live waitlist count |
@@ -44,6 +44,9 @@ server's own connection can read them. See them in Supabase → Table Editor →
 | `ACTION_SIGNING_SECRET` (optional, **Sensitive**) | Signs the emailed Approve / Verify / reserve / résumé links. Default: derived from `DATABASE_URL`. Changing it (or the database password) voids links already sent. |
 | `AMBASSADOR_KIT_URL` (optional) | Link in the ambassador approval email. |
 | `SUPABASE_ANON_KEY` | For the admin sign-in: Supabase → Project Settings → API Keys → the **anon** (or **publishable**) key. This key is public by design; never add the `service_role` / secret key. `SUPABASE_URL` is optional (default: `https://<project-ref>.supabase.co` from `DATABASE_URL`). |
+| `RAZORPAY_KEY_ID` | Fund StepQ payments: Razorpay → Account & Settings → API Keys, `rzp_test_…` while testing, `rzp_live_…` once live. Can be the same keys the app uses (`supabase secrets` `RAZORPAY_KEY_ID`). Without the id and secret, Pay on /fund says payments are not available. |
+| `RAZORPAY_KEY_SECRET` (**Sensitive**) | The secret that goes with the key id. Only the server sees it. |
+| `RAZORPAY_WEBHOOK_SECRET` (**Sensitive**) | The secret typed in when adding the site's webhook (see "Razorpay for Fund StepQ" below). |
 | `NEXT_PUBLIC_PREVIEW_MODE` | **Remove** for the live site. `1` = demo build with no backend (banner, noindex). |
 
 Changes apply to new deployments: redeploy after editing (Deployments → ⋯ → Redeploy).
@@ -63,6 +66,22 @@ its DNS records into GoDaddy → DNS (keep the existing MX/TXT records), verify,
 sending-only API key, and set it as `RESEND_API_KEY` in Vercel (Production, Sensitive). Then
 redeploy. Mail is sent from `connect@stepq.in`; the mailbox itself must still be able to *receive*
 mail (GoDaddy → Email & Office shows a warning until it can).
+
+## Razorpay for Fund StepQ
+
+Pay on `/fund` opens a Razorpay order for the amount and pays it in Razorpay Checkout (UPI,
+cards, net banking, wallets). The server checks Checkout's signature and asks Razorpay that the
+payment is captured before it marks the backing `verified` (on the wall if they opted in) and
+emails the founder. There is no UPI QR code or "I've paid" step any more.
+
+1. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Vercel (above) and redeploy.
+2. Razorpay → Account & Settings → Webhooks → **Add new webhook**: URL
+   `https://stepq.in/api/razorpay/webhook`, a secret (`openssl rand -hex 32`, also set as
+   `RAZORPAY_WEBHOOK_SECRET` in Vercel), events **payment.authorized**, **payment.captured**
+   and **order.paid**. This marks a backing paid even if the backer closes the page before
+   Checkout returns. It ignores the app's orders, and the app's webhook ignores the site's.
+3. Test with `rzp_test_…` keys first (Razorpay's test UPI id `success@razorpay`), then switch to
+   live keys.
 
 ## Admin dashboard (`/admin`)
 
@@ -173,16 +192,16 @@ On the live site, with an inbox you control:
 
 1. Join the waitlist → the live count goes up → reserve a username.
 2. Join the team with a small PDF résumé → the alert in connect@stepq.in has a working résumé link.
-3. Fund: pick ₹101, tap Pay, then "I've paid" (no real payment needed for the test).
+3. Fund: pick ₹101, tap Pay and pay in Razorpay Checkout (with test keys, UPI id `success@razorpay`), and check you land on the thank-you page.
 4. Apply as an ambassador.
 5. Send a founder message.
 6. In Supabase → Table Editor (schema `stepq`), check one row in each table and that `mail` rows read `sent`.
-7. Open the Approve link from the ambassador alert and the Verify link from the backing alert, confirm both, and check the backer appears on the home page wall.
+7. Open the Approve link from the ambassador alert and confirm it. Check the backing alert says it was paid through Razorpay and the backer appears on the home page wall.
 8. Delete the test rows afterwards.
 
 ## Day to day
 
-- **Verify a backing**: open the "Verify" link in the backing alert email, check the amount and reference against the UPI app, then press **Confirm**. The backer's name joins the wall if they opted in.
+- **Backings**: Razorpay payments verify themselves; the alert email lists the Razorpay payment id. Older UPI backings can still be verified from their emailed "Verify" link, or by setting the status in `/admin`.
 - **Approve an ambassador**: open the "Approve" link in the application email and press **Confirm**. The applicant gets the approval email.
 - Links are single-use in effect (confirming twice does nothing) and expire after 30 days.
 - **See or export records**: `stepq.in/admin` (Download CSV on each table), or the Supabase Table Editor.

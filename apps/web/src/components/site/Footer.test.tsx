@@ -58,6 +58,11 @@ describe('Footer', () => {
     );
     const links = within(screen.getByRole('contentinfo')).getAllByRole('link');
     for (const link of links) {
+      // Launch badges are 44 px tall images themselves.
+      if (link.closest('ul[aria-label="StepQ on launch sites"]')) {
+        expect(link.className).toContain('min-h-[44px]');
+        continue;
+      }
       // The wordmark and the small legal links in the bottom line keep their text size and
       // get a 44 px tall pseudo-element target instead.
       if (
@@ -73,5 +78,22 @@ describe('Footer', () => {
       expect(link.className).toMatch(/(^| )relative( |$)/);
       expect(link.className).toContain("after:content-['']");
     }
+  });
+
+  it('ends with the Fazier and Produk.co launch badges, opening in a new tab', () => {
+    render(<Footer />);
+    const fazier = screen.getByRole('link', { name: 'Fazier badge' });
+    expect(fazier).toHaveAttribute('href', 'https://fazier.com/launches/stepq.in');
+    expect(fazier).toHaveAttribute('target', '_blank');
+    expect(within(fazier).getByRole('img')).toHaveAttribute(
+      'src',
+      'https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light',
+    );
+    const produk = screen.getByRole('link', { name: 'StepQ on Produk.co' });
+    expect(produk).toHaveAttribute('href', 'https://produk.co/en/stepq?ref=badge');
+    expect(within(produk).getByRole('img')).toHaveAttribute(
+      'src',
+      'https://produk.co/en/badge/stepq.svg',
+    );
   });
 });

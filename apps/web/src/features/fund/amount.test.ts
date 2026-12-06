@@ -24,9 +24,9 @@ describe('formatInr', () => {
 
 describe('payLabel', () => {
   it('names a valid amount and falls back otherwise', () => {
-    expect(payLabel(501)).toBe('Pay ₹501 with UPI');
-    expect(payLabel(1001)).toBe('Pay ₹1,001 with UPI');
-    for (const bad of [undefined, 0, 10.5, 100001]) expect(payLabel(bad)).toBe('Pay with UPI');
+    expect(payLabel(501)).toBe('Pay ₹501');
+    expect(payLabel(1001)).toBe('Pay ₹1,001');
+    for (const bad of [undefined, 0, 10.5, 100001]) expect(payLabel(bad)).toBe('Pay');
   });
 });
 
@@ -36,8 +36,7 @@ describe('thank-you page', () => {
   });
 
   it('includes a valid amount only', () => {
-    const tail =
-      ' Once StepQ verifies it, your name will join the sponsor wall if you chose to show it.';
+    const tail = ' It is verified, so your name is on the sponsor wall if you chose to show it.';
     expect(thankYouMessage('501')).toBe(`We have recorded your payment of ₹501.${tail}`);
     expect(thankYouMessage('100000')).toBe(`We have recorded your payment of ₹1,00,000.${tail}`);
     for (const bad of [null, '', 'abc', '0', '1.5', '100001', '12abc', '-5'])

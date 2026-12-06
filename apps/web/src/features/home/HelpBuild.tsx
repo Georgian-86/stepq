@@ -18,7 +18,7 @@ const WAYS: { icon: IconName; title: string; body: string; cta: string; href: st
   {
     icon: 'rupee-ink',
     title: 'Fund StepQ',
-    body: 'Back StepQ with any amount over UPI. Once your payment is verified, your name goes on our sponsor wall.',
+    body: 'Back StepQ with any amount through Razorpay. Once your payment goes through, your name goes on our sponsor wall.',
     cta: 'Fund StepQ',
     href: '/fund',
   },

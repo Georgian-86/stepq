@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import pg from 'pg';
 
 /**
@@ -149,4 +150,18 @@ export async function callFunction<T = unknown>(name: string, data: unknown): Pr
  */
 export async function confirmFromMail(mail: MailDoc): Promise<void> {
   await callFunction('confirmAction', { token: actionTokenFromMail(mail) });
+}
+
+/**
+ * A founder "Verify this payment" link token for a backing, as older (UPI) backing alerts
+ * carried, signed with the e2e ACTION_SIGNING_SECRET (playwright.config.ts).
+ */
+export async function verifyBackingToken(): Promise<string> {
+  const [row] = await q<{ id: string }>('select id::text from stepq.backings limit 1');
+  if (!row) throw new Error('No backing to verify');
+  const body = Buffer.from(
+    JSON.stringify({ k: 'verifyBacking', id: row.id, exp: Date.now() + 60_000 }),
+  ).toString('base64url');
+  const mac = createHmac('sha256', 'e2e-signing-secret').update(body).digest('base64url');
+  return `${body}.${mac}`;
 }

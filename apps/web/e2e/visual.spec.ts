@@ -35,9 +35,6 @@ const BACKERS = [
 ];
 const EMAIL = 'riya.sharma@gmail.com';
 const ARTIFACTS = fileURLToPath(new URL('./artifacts/', import.meta.url));
-const IPHONE_UA =
-  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test.beforeEach(async ({ page }) => {
@@ -63,12 +60,20 @@ async function onlyDialog(page: Page) {
   });
 }
 
-/** Lets fonts and images settle before a capture. */
+/**
+ * Lets fonts and images settle before a capture. The footer's launch badges (Fazier, Produk.co)
+ * are third-party images that are not in Figma: they are hidden, and never waited for (they
+ * load lazily and from other sites).
+ */
 async function settled(page: Page) {
   await page.evaluate(async () => {
+    const badges = document.querySelector<HTMLElement>('[aria-label="StepQ on launch sites"]');
+    if (badges) badges.style.display = 'none';
     await document.fonts.ready;
     await Promise.all(
-      Array.from(document.images, (img) => (img.complete ? null : img.decode().catch(() => null))),
+      Array.from(document.images, (img) =>
+        img.complete || badges?.contains(img) ? null : img.decode().catch(() => null),
+      ),
     );
   });
 }
@@ -273,16 +278,13 @@ async function expectFundPage(page: Page) {
   await expectShown(h(page, 'Fund StepQ', 1));
   for (const step of [
     'Fill in your details',
-    'Pay with any UPI app',
-    'StepQ verifies your payment',
+    'Pay securely with Razorpay',
+    'Your payment is verified',
   ])
     await expectShown(h(page, step, 2));
-  const scan = page.getByRole('region', { name: 'Or scan to pay right now' });
-  await expectShown(
-    h(scan, 'Or scan to pay right now'),
-    scan.getByRole('img', { name: /QR code/ }),
-    scan.getByText('bhakti0parmar1@oksbi'),
-  );
+  // Razorpay is the only way to pay: no QR code or UPI ID on the page.
+  await expect(page.getByRole('img', { name: /QR code/ })).toHaveCount(0);
+  await expect(page.getByText(/@oksbi/)).toHaveCount(0);
   const form = page.getByRole('form', { name: 'Your details' });
   await expectShown(
     h(form, 'Your details', 2),
@@ -290,7 +292,7 @@ async function expectFundPage(page: Page) {
     form.getByLabel('Contact number'),
     form.getByLabel('Or enter an amount (₹)'),
     form.getByText('Show my name on the sponsor wall'),
-    form.getByRole('button', { name: 'Pay ₹501 with UPI' }),
+    form.getByRole('button', { name: 'Pay ₹501' }),
   );
   await expectAllShown(form.getByRole('radiogroup', { name: 'Amount' }).getByRole('radio'), 5);
 }
@@ -438,27 +440,6 @@ test.describe('Figma parity at 1440', () => {
     // phone number), so the copy differs from Figma. Layout is checked above.
   });
 
-  test('W07 Pay with UPI', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/fund');
-    await fillFund(page);
-    await page.getByRole('button', { name: 'Pay ₹501 with UPI' }).click();
-    await expect(page.getByRole('dialog', { name: 'Scan to pay ₹501' })).toBeVisible();
-    await onlyDialog(page);
-    await page.mouse.move(0, 0);
-    await settled(page);
-    const w07 = page.getByRole('dialog', { name: 'Scan to pay ₹501' });
-    await expectShown(
-      h(w07, 'Scan to pay ₹501', 2),
-      w07.getByText('Open any UPI app on your phone and scan this code.'),
-      w07.getByRole('img', { name: /QR code/ }),
-      w07.getByText('bhakti0parmar1@oksbi'),
-      w07.getByRole('button', { name: "I've paid" }),
-      w07.getByRole('button', { name: 'Cancel' }),
-    );
-    await expect(page).toHaveScreenshot('w07.png', MODAL_PARITY);
-  });
-
   test('W08 Thank you for backing', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/fund/thank-you?amount=501');
@@ -576,24 +557,5 @@ test.describe('phone screenshots (390, saved for review)', () => {
       await settled(page);
       await page.screenshot({ path: `${ARTIFACTS}${name}-390.png`, fullPage: true });
     }
-  });
-
-  test('M01 UPI app sheet on iOS', async ({ browser }) => {
-    mkdirSync(ARTIFACTS, { recursive: true });
-    const context = await browser.newContext({
-      userAgent: IPHONE_UA,
-      viewport: { width: 390, height: 844 },
-      isMobile: true,
-      hasTouch: true,
-      reducedMotion: 'reduce',
-    });
-    const page = await context.newPage();
-    await page.goto('/fund');
-    await fillFund(page);
-    await page.getByRole('button', { name: 'Pay ₹501 with UPI' }).click();
-    await expect(page.getByRole('dialog', { name: 'Pay ₹501 with' })).toBeVisible();
-    await settled(page);
-    await page.screenshot({ path: `${ARTIFACTS}m01-ios-sheet-390.png` });
-    await context.close();
   });
 });
