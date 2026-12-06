@@ -141,6 +141,20 @@ alter table stepq.backings add column if not exists razorpay_order_id text;
 alter table stepq.backings add column if not exists razorpay_payment_id text;
 create unique index if not exists backings_razorpay_order_id on stepq.backings (razorpay_order_id);
 
+-- 2026-12-06: cookie consent choices from the cookie banner and /cookies, as proof of consent.
+-- consent_id is a random id the visitor's browser made for itself; no IP or user agent is kept.
+create table if not exists stepq.cookie_consents (
+  id bigserial primary key,
+  consent_id uuid not null,
+  choice text not null check (choice in ('accepted', 'declined')),
+  policy_version text not null,
+  source text not null check (source in ('banner', 'settings')),
+  path text,
+  created_at timestamptz not null default now()
+);
+create index if not exists cookie_consents_consent_id on stepq.cookie_consents (consent_id);
+create index if not exists cookie_consents_created_at on stepq.cookie_consents (created_at);
+
 -- 2026-11-24: which privacy notice each form showed when it was sent (DPDP Act s.5 and s.6).
 -- Added without a default, so earlier rows stay null rather than claiming a notice they never
 -- saw; the default then applies to new rows only. Bump it with POLICY_VERSION in content/legal.ts.
@@ -159,7 +173,8 @@ do $$
 declare t text;
 begin
   foreach t in array array['stats', 'waitlist', 'team_applications', 'ambassador_applications',
-    'backings', 'founder_messages', 'mail', 'rate_limits', 'requests', 'chunks', 'site_events']
+    'backings', 'founder_messages', 'mail', 'rate_limits', 'requests', 'chunks', 'site_events',
+    'cookie_consents']
   loop
     execute format('alter table stepq.%I enable row level security', t);
   end loop;

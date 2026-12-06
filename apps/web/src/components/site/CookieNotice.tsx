@@ -3,35 +3,47 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { setCountingOptOut } from './Tracker';
+import { readConsent, saveConsent, type ConsentChoice } from './consent';
 
-/** Set once the visitor has answered the notice, so it shows only once per browser. */
-export const NOTICE_KEY = 'stepq.cookieNotice';
-/** Lets an end-to-end test see the notice in an automated browser. */
+/** Lets an end-to-end test see the banner in an automated browser. */
 export const NOTICE_FORCE_KEY = 'stepq.cookieNotice.force';
 
-function read(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-/** Whether the notice should show now: not answered yet, not on the cookie policy itself. */
+/** Whether the banner should show now: no choice yet, and not on the cookie policy itself. */
 export function noticeNeeded(pathname: string): boolean {
   if (pathname.startsWith('/cookies')) return false;
-  if (read(NOTICE_KEY)) return false;
+  if (readConsent()) return false;
   // Automated browsers (tests, Lighthouse, crawlers) don't get it unless a test asks.
-  if (navigator.webdriver && read(NOTICE_FORCE_KEY) !== '1') return false;
+  let forced = false;
+  try {
+    forced = window.localStorage.getItem(NOTICE_FORCE_KEY) === '1';
+  } catch {
+    forced = false;
+  }
+  if (navigator.webdriver && !forced) return false;
   return true;
 }
 
+function CookieIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none">
+      <path
+        d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <circle cx="8.5" cy="10.5" r="1.2" fill="currentColor" />
+      <circle cx="10.5" cy="15.5" r="1.2" fill="currentColor" />
+      <circle cx="15.5" cy="14.5" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
 /**
- * The site's one cookie notice: a small card at the bottom of the screen until the visitor
- * answers. The site sets no tracking cookies; the only choice is the anonymous visit counting
- * (see Tracker), which "Turn off counting" switches off. The choice can be changed later on
- * /cookies.
+ * The cookie consent banner, until the visitor chooses. The site sets no tracking cookies; the
+ * one optional thing is anonymous visit counting (see Tracker), which stays off unless the
+ * visitor accepts. Accept and Decline carry equal weight. The choice is kept in this browser and
+ * recorded on the server (see saveConsent), and can be changed on /cookies.
  */
 export function CookieNotice() {
   const pathname = usePathname();
@@ -39,43 +51,54 @@ export function CookieNotice() {
   useEffect(() => setOpen(noticeNeeded(pathname)), [pathname]);
   if (!open) return null;
 
-  const answer = (countingOff: boolean) => {
-    if (countingOff) setCountingOptOut(true);
-    try {
-      window.localStorage.setItem(NOTICE_KEY, countingOff ? 'counting-off' : 'ok');
-    } catch {
-      // Storage blocked: it shows again next time, which is harmless.
-    }
+  const answer = (choice: ConsentChoice) => {
+    saveConsent(choice, 'banner');
     setOpen(false);
   };
+
+  const button =
+    'type-web-small-strong inline-flex min-h-[44px] flex-1 items-center justify-center rounded-pill px-l transition-colors sm:flex-none';
 
   return (
     <section
       role="region"
-      aria-label="Cookie notice"
-      className="fixed inset-x-s bottom-s z-40 mx-auto flex max-w-[560px] flex-col gap-s rounded-(--radius-card) border border-line bg-white p-m shadow-card sm:inset-x-auto sm:left-l sm:mx-0"
+      aria-label="Cookie consent"
+      aria-describedby="cookie-consent-text"
+      className="fixed inset-x-s bottom-s z-40 mx-auto max-w-[880px] rounded-(--radius-card) border border-line bg-white p-m shadow-card md:inset-x-l md:bottom-l md:p-l"
     >
-      <p className="type-web-small text-ink">
-        We don&apos;t use tracking cookies. We count visits anonymously to improve the site.{' '}
-        <Link href="/cookies" className="text-deep underline">
-          Cookie policy
-        </Link>
-      </p>
-      <div className="flex flex-wrap items-center gap-s">
-        <button
-          type="button"
-          onClick={() => answer(false)}
-          className="type-web-small-strong min-h-[44px] rounded-pill bg-deep px-l text-white"
-        >
-          OK
-        </button>
-        <button
-          type="button"
-          onClick={() => answer(true)}
-          className="type-web-small min-h-[44px] px-s text-deep underline"
-        >
-          Turn off counting
-        </button>
+      <div className="flex flex-col gap-m md:flex-row md:items-center md:gap-l">
+        <div className="flex flex-1 items-start gap-s">
+          <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-mint text-deep">
+            <CookieIcon />
+          </span>
+          <div className="flex flex-col gap-[4px]">
+            <h2 className="type-web-body-strong text-ink">Your privacy, your choice</h2>
+            <p id="cookie-consent-text" className="type-web-small text-muted">
+              We use no advertising or tracking cookies. With your OK, we count page visits
+              anonymously to learn what helps people. You can change this any time in our{' '}
+              <Link href="/cookies" className="text-deep underline underline-offset-2">
+                Cookie policy
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-s md:shrink-0">
+          <button
+            type="button"
+            onClick={() => answer('declined')}
+            className={`${button} border border-deep bg-white text-deep hover:bg-mint`}
+          >
+            Decline
+          </button>
+          <button
+            type="button"
+            onClick={() => answer('accepted')}
+            className={`${button} border border-deep bg-deep text-white hover:bg-ink`}
+          >
+            Accept
+          </button>
+        </div>
       </div>
     </section>
   );

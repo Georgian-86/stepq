@@ -297,6 +297,13 @@ export const TABLES: Record<string, TableDef> = {
     columns: ['kind', 'day', 'user_id', 'created_at'],
     filters: ['kind', 'day'],
   },
+  cookie_consents: {
+    label: 'Cookie consents',
+    blurb:
+      'Every choice made in the cookie banner or on /cookies. One consent ID per browser, so a change of mind shows as a new row with the same ID.',
+    columns: ['choice', 'source', 'consent_id', 'policy_version', 'path', 'created_at'],
+    filters: ['choice', 'source', 'policy_version'],
+  },
   site_events: {
     label: 'Website clicks',
     internal: true,
@@ -324,6 +331,8 @@ const COLUMN_LABELS: Record<string, string> = {
   request_count: 'Requests sent',
   responded_at: 'Answered',
   notice_version: 'Notice version',
+  consent_id: 'Consent ID',
+  policy_version: 'Banner version',
   reply_status: 'Reply',
   status: 'Status',
   age_group: 'Age group',
