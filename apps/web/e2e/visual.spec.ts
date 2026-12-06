@@ -68,7 +68,8 @@ async function onlyDialog(page: Page) {
 async function settled(page: Page) {
   await page.evaluate(async () => {
     const badges = document.querySelector<HTMLElement>('[aria-label="StepQ on launch sites"]');
-    if (badges) badges.style.display = 'none';
+    // The list and its "Featured on" label.
+    if (badges?.parentElement) badges.parentElement.style.display = 'none';
     await document.fonts.ready;
     await Promise.all(
       Array.from(document.images, (img) =>
