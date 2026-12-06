@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['pg', 'nodemailer'],
   // Emailed links carry one-time tokens in the query: never send them to other sites.
   async headers() {
+    const csp = (formAction: string) =>
+      `frame-ancestors 'none'; base-uri 'self'; form-action ${formAction}; object-src 'none'`;
     const headers = [
       { key: 'Referrer-Policy', value: 'same-origin' },
       // HTTPS only, for two years, on stepq.in and its subdomains.
@@ -32,10 +34,7 @@ const nextConfig: NextConfig = {
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       // No other site may frame these pages (clickjacking on the forms and /admin).
       { key: 'X-Frame-Options', value: 'DENY' },
-      {
-        key: 'Content-Security-Policy',
-        value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
-      },
+      { key: 'Content-Security-Policy', value: csp("'self'") },
       // The site never needs these browser features.
       {
         key: 'Permissions-Policy',
@@ -49,11 +48,17 @@ const nextConfig: NextConfig = {
     }
     return [
       { source: '/:path*', headers },
-      // Razorpay Checkout opens some payment methods (net banking, some wallets) in a pop-up
-      // that reports back to this page: on /fund only, keep that link to pop-ups this page opens.
+      // Razorpay Checkout opens the bank's OTP page (cards), net banking and some wallets in a
+      // pop-up: it opens a blank window, then submits a form from this page into it, and the
+      // pop-up reports back here. On /fund only, keep the link to pop-ups this page opens and let
+      // forms post to Razorpay; with form-action 'self' the pop-up stays blank (about:blank).
+      // These override the same keys above (Next.js: the last match for a key wins).
       {
         source: '/fund',
-        headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' }],
+        headers: [
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          { key: 'Content-Security-Policy', value: csp("'self' https://*.razorpay.com") },
+        ],
       },
     ];
   },
