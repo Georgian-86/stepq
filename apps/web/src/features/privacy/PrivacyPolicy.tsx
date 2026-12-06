@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { GUTTER } from '@/components/site/links';
 import { site, type SiteContent } from '@/content/site';
 import { renderPolicy } from './markdown';
@@ -22,10 +23,13 @@ export function LegalPage({
   title,
   markdown,
   embedded = false,
+  intro,
 }: {
   title: string;
   markdown: string;
   embedded?: boolean;
+  /** Shown under the title, e.g. the visit-counting choice on /cookies. */
+  intro?: ReactNode;
 }) {
   const policy = renderPolicy(markdown);
   return (
@@ -44,6 +48,7 @@ export function LegalPage({
           >
             {title}
           </h1>
+          {intro}
         </div>
       </section>
       <div

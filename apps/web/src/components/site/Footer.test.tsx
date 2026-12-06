@@ -38,13 +38,12 @@ describe('Footer', () => {
       'href',
       '/grievance',
     );
-    expect(screen.getByRole('link', { name: 'Cookie policy' })).toHaveAttribute('href', '/cookies');
-    expect(screen.getByRole('link', { name: 'Delete your account' })).toHaveAttribute(
-      'href',
-      '/delete-account',
-    );
     expect(screen.getByText('Chalo, chalte hain.')).toBeInTheDocument();
-    expect(screen.getByText(/© 2026 StepQ\. Made in India\./)).toBeInTheDocument();
+    // The bottom line is only the copyright: cookies are explained by the cookie notice.
+    expect(screen.getByText('© 2026 StepQ. Made in India.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cookie policy' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Delete your account' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/tracking cookies|visit counting/)).not.toBeInTheDocument();
   });
 
   it('gives every footer link and the wordmark a hit area of at least 44 px without changing layout', () => {
@@ -63,12 +62,8 @@ describe('Footer', () => {
         expect(link.className).toContain('min-h-[44px]');
         continue;
       }
-      // The wordmark and the small legal links in the bottom line keep their text size and
-      // get a 44 px tall pseudo-element target instead.
-      if (
-        link.getAttribute('aria-label') === 'StepQ home' ||
-        ['/cookies', '/delete-account'].includes(link.getAttribute('href') ?? '')
-      ) {
+      // The wordmark keeps its size and gets a 44 px tall pseudo-element target instead.
+      if (link.getAttribute('aria-label') === 'StepQ home') {
         expect(link.className).toContain('after:h-[44px]');
       } else {
         // 40 px tall per Figma; the pseudo-element extends the target 2 px above and below.

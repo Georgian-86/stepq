@@ -7,7 +7,7 @@ import { PREVIEW_MODE } from '@/lib/preview';
 const OPT_OUT_KEY = 'stepq.noCount';
 
 /**
- * False when this browser asked not to be counted: the footer's "Turn it off", Global Privacy
+ * False when this browser asked not to be counted: the cookie notice or /cookies, Global Privacy
  * Control, or Do Not Track.
  */
 export function countingAllowed(): boolean {

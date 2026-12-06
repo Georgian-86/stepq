@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { site, type SiteContent } from '@/content/site';
-import { CountingChoice } from './CountingChoice';
 import { ModalLink } from './ModalLink';
 import { GUTTER, HIT_44, WAITLIST_HREF } from './links';
 import { Wordmark } from './Wordmark';
@@ -19,21 +18,20 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Launch-site badges, shown as given by Fazier and Produk.co, at the very end of the footer. */
+/**
+ * Launch-site badges (Fazier, Produk.co), shown under the tagline with a "Featured on" label.
+ * Both are drawn at one height so they line up; widths follow each badge's own shape.
+ */
 const LAUNCH_BADGES = [
   {
     href: 'https://fazier.com/launches/stepq.in',
     src: 'https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light',
     alt: 'Fazier badge',
-    width: 120,
-    height: undefined,
   },
   {
     href: 'https://produk.co/en/stepq?ref=badge',
     src: 'https://produk.co/en/badge/stepq.svg',
     alt: 'StepQ on Produk.co',
-    width: 220,
-    height: 54,
   },
 ] as const;
 
@@ -59,6 +57,29 @@ export function Footer({ content = site }: { content?: SiteContent }) {
               A walking app for India. Walk with friends <br className="hidden sm:inline" />
               and earn rewards for every step milestone.
             </p>
+            <div className="mt-s flex flex-col gap-xs">
+              <h2 className="type-label text-muted">Featured on</h2>
+              <ul aria-label="StepQ on launch sites" className="flex flex-wrap items-center gap-s">
+                {LAUNCH_BADGES.map((b) => (
+                  <li key={b.href}>
+                    <a
+                      href={b.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center rounded-[8px] opacity-90 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+                    >
+                      <img
+                        src={b.src}
+                        alt={b.alt}
+                        height={40}
+                        loading="lazy"
+                        className="h-[40px] w-auto"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-x-l gap-y-[40px] sm:flex sm:gap-[64px]">
             <Column title="Get involved">
@@ -121,33 +142,9 @@ export function Footer({ content = site }: { content?: SiteContent }) {
             </Column>
           </div>
         </div>
-        <div className="type-web-small flex flex-col gap-s border-t border-line pt-[20px] text-muted md:flex-row md:justify-between">
-          <p>
-            © 2026 StepQ. Made in India.{' '}
-            <Link href="/cookies" className={`text-deep underline ${HIT_44}`}>
-              Cookie policy
-            </Link>
-            {' · '}
-            <Link href="/delete-account" className={`text-deep underline ${HIT_44}`}>
-              Delete your account
-            </Link>
-          </p>
-          <CountingChoice />
+        <div className="type-web-small border-t border-line pt-[20px] text-muted">
+          <p>© 2026 StepQ. Made in India.</p>
         </div>
-        <ul aria-label="StepQ on launch sites" className="flex flex-wrap items-center gap-m">
-          {LAUNCH_BADGES.map((b) => (
-            <li key={b.href}>
-              <a
-                href={b.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center"
-              >
-                <img src={b.src} alt={b.alt} width={b.width} height={b.height} loading="lazy" />
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </footer>
   );
