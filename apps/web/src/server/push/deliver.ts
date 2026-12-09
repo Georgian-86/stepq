@@ -242,10 +242,26 @@ export function chooseNudge(
   day: string,
   sent: Set<string>,
 ): { kind: NudgeKind; key: string; streak?: number } | null {
+  return chooseNudgeFrom(
+    r,
+    { streak: streakBefore(day, r.daily_goal, history), idle: daysIdle(day, history) },
+    minutes,
+    sent,
+  );
+}
+
+/** What a nudge needs from someone's past 30 days: their streak before today, and idle days. */
+export type PastFacts = { streak: number; idle: number | null };
+
+/** [chooseNudge] from facts already worked out (in SQL, by [runNudges]). */
+export function chooseNudgeFrom(
+  r: Pick<Recipient, 'steps' | 'daily_goal'>,
+  { streak, idle }: PastFacts,
+  minutes: number,
+  sent: Set<string>,
+): { kind: NudgeKind; key: string; streak?: number } | null {
   // Over the daily cap, only the celebration still goes out: it is the one people like.
   const capped = sent.size >= DAILY_NUDGE_CAP;
-  const streak = streakBefore(day, r.daily_goal, history);
-  const idle = daysIdle(day, history);
   for (const [kind, key, from, to] of SLOTS) {
     if (minutes < from || minutes >= to || sent.has(key)) continue;
     if (capped && kind !== 'goal_reached') continue;
@@ -265,6 +281,30 @@ export function chooseNudge(
 }
 
 /**
+ * [streakBefore] and [daysIdle] in SQL, over the 30 days before $2 for the people in $1: days in
+ * a row at goal ending yesterday (consecutive goal days share `day - row_number()`), and days
+ * since the last day with any steps. People with neither are left out (streak 0, idle null).
+ */
+const PAST_FACTS = `
+  with met as (
+    select d.user_id, d.day,
+      d.day - (row_number() over (partition by d.user_id order by d.day))::int as run
+    from app.daily_steps d
+    join app.profiles p on p.id = d.user_id
+    where d.user_id = any($1) and d.day >= $2::date - 30 and d.day < $2::date
+      and d.steps >= p.daily_goal
+  ), streaks as (
+    select user_id, count(*)::int as streak from met
+    group by user_id, run having max(day) = $2::date - 1
+  ), walked as (
+    select user_id, ($2::date - max(day))::int as idle from app.daily_steps
+    where user_id = any($1) and day >= $2::date - 30 and day < $2::date and steps > 0
+    group by user_id
+  )
+  select user_id::text, coalesce(streak, 0)::int as streak, idle
+  from walked full join streaks using (user_id)`;
+
+/**
  * Sends the automatic nudges due at `now` (morning kick-off, water, evening progress, streak
  * at risk, goal reached, come back). Safe to run every few minutes: each nudge is claimed in
  * stepq.push_sends before it is sent, so it goes out once per person per day.
@@ -277,7 +317,7 @@ export async function runNudges(now = new Date()): Promise<number> {
   await ensureAdminSchema();
   const c = await connect();
   let people: Recipient[];
-  let history: Map<string, History>;
+  let facts: Map<string, PastFacts>;
   let sentToday: Map<string, Set<string>>;
   try {
     if (!(await appReady(c))) return 0;
@@ -287,17 +327,11 @@ export async function runNudges(now = new Date()): Promise<number> {
       )
     ).rows;
     const ids = people.map((p) => p.user_id);
-    const { rows: past } = await c.query<{ user_id: string; day: string; steps: number }>(
-      `select user_id, to_char(day, 'YYYY-MM-DD') as day, steps from app.daily_steps
-       where user_id = any($1) and day >= $2::date - 30 and day < $2::date`,
-      [ids, day],
-    );
-    history = new Map();
-    for (const h of past) {
-      const list = history.get(h.user_id) ?? [];
-      list.push({ day: h.day, steps: h.steps });
-      history.set(h.user_id, list);
-    }
+    // One small row per person (streak, idle days), worked out in Postgres, instead of
+    // downloading 30 days of steps for everyone on every run: this runs every 15 minutes, and
+    // Supabase bills the bytes sent out.
+    const { rows: past } = await c.query<{ user_id: string } & PastFacts>(PAST_FACTS, [ids, day]);
+    facts = new Map(past.map(({ user_id, streak, idle }) => [user_id, { streak, idle }]));
     const { rows: sent } = await c.query<{ user_id: string; kind: string }>(
       'select user_id::text, kind from stepq.push_sends where day = $1 and user_id = any($2)',
       [day, ids],
@@ -315,11 +349,10 @@ export async function runNudges(now = new Date()): Promise<number> {
   const picks = people
     .map((r) => ({
       r,
-      nudge: chooseNudge(
+      nudge: chooseNudgeFrom(
         r,
-        history.get(r.user_id) ?? [],
+        facts.get(r.user_id) ?? { streak: 0, idle: null },
         minutes,
-        day,
         sentToday.get(r.user_id) ?? new Set(),
       ),
     }))

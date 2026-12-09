@@ -12,7 +12,7 @@ export async function GET() {
        where status = 'verified' and wall_name is not null order by verified_at, id`,
     );
     return json({ names: rows.map((r) => r.wall_name) }, 200, {
-      'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=30',
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
     });
   } catch (e) {
     return errorResponse(e);
