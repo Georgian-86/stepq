@@ -9,7 +9,7 @@ export async function GET() {
   try {
     const { rows } = await query<{ n: number }>('select count(*)::int as n from stepq.waitlist');
     return json({ waitlistCount: rows[0]?.n ?? 0 }, 200, {
-      'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=30',
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
     });
   } catch (e) {
     return errorResponse(e);
