@@ -110,7 +110,7 @@ const entries: { [K in LifecycleTemplateName]: Omit<CatalogEntry<K>, 'name'> } =
     category: 'onboarding',
     kind: 'transactional',
     sender: 'stepq',
-    trigger: 'Profile created (A11 All set) and email confirmed',
+    trigger: 'Profile created (A11 All set) and email confirmed (Google or Apple sign-up counts)',
     timing: 'Immediately (within 5 minutes)',
     skipIf: ['Under 18 and parent consent still pending (send after consent)'],
     minors: true,

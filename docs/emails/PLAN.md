@@ -60,7 +60,7 @@ and (3) a weekly "mirror" that makes progress feel real. Everything else stays i
 
 | Email          | Subject (sample)               | Type               | Trigger                                           | When                           | Skip if                                                        | Under 18 | Preview                           |
 | -------------- | ------------------------------ | ------------------ | ------------------------------------------------- | ------------------------------ | -------------------------------------------------------------- | -------- | --------------------------------- |
-| `welcome`      | Welcome to StepQ, Riya!        | Transactional      | Profile created (A11 All set) and email confirmed | Immediately (within 5 minutes) | Under 18 and parent consent still pending (send after consent) | Yes      | [view](previews/welcome.png)      |
+| `welcome`      | Welcome to StepQ, Riya!        | Transactional      | Profile created (A11 All set) and email confirmed (Google or Apple sign-up counts) | Immediately (within 5 minutes) | Under 18 and parent consent still pending (send after consent) | Yes      | [view](previews/welcome.png)      |
 | `connectSteps` | Piko can’t see your steps yet  | Lifecycle (`tips`) | No app.daily_steps rows 24 h after sign-up        | Day 1, 6:30 pm IST             | Any steps synced; Under 18                                     | No       | [view](previews/connectSteps.png) |
 | `findFriends`  | Walking is better with friends | Lifecycle (`tips`) | No accepted app.friendships 3 days after sign-up  | Day 3, 6:30 pm IST             | Has a friend or a pending request; Under 18                    | No       | [view](previews/findFriends.png)  |
 
@@ -117,7 +117,7 @@ Supabase migration or database trigger is needed: it polls. On each run it:
 
 | Email                                                                                        | How it's detected                                                                                                     |
 | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| welcome                                                                                      | New `app.profiles` row with a confirmed email (under-18s after a parent grants consent)                               |
+| welcome                                                                                      | New `app.profiles` row with a confirmed email or a Google/Apple sign-in (under-18s after a parent grants consent)                               |
 | accountDeleted                                                                               | New `app.deleted_accounts` row                                                                                        |
 | welcomePro, proEnded, qrunHostApproved                                                       | `app.profiles.plan` / `qrun_host` changed since the last run (`stepq.email_state`)                                    |
 | parentConsentGranted                                                                         | Sent straight from the parent's "Yes" on stepq.in/parent-consent                                                      |

@@ -1604,6 +1604,25 @@ describe.skipIf(!url)('API on Postgres', () => {
       });
     });
 
+    it('welcomes Google sign-ups too, but not unconfirmed email sign-ups', async () => {
+      await runLifecycleEmails(); // first run: sets the start time
+      const google = '00000000-0000-4000-8000-0000000000a1';
+      const unconfirmed = '00000000-0000-4000-8000-0000000000a2';
+      await query(
+        `insert into auth.users (id, email, email_confirmed_at, raw_app_meta_data) values
+           ($1, 'google@stepq.test', null, '{"provider": "google", "providers": ["google"]}'),
+           ($2, 'pending@stepq.test', null, '{"provider": "email", "providers": ["email"]}')`,
+        [google, unconfirmed],
+      );
+      await query(
+        `insert into app.profiles (id, display_name, username, birthdate) values
+           ($1, 'Asha Rao', 'asha', '1998-03-03'), ($2, 'Dev Mehta', 'dev', '1997-04-04')`,
+        [google, unconfirmed],
+      );
+      await runLifecycleEmails();
+      expect((await mails('welcome')).map((m) => m.to_addr)).toEqual(['google@stepq.test']);
+    });
+
     it('sends Welcome to Pro, QRun host approved and Pro ended on plan changes', async () => {
       await addUser(old, 'old@stepq.test');
       await runLifecycleEmails(); // baseline: nothing changed yet

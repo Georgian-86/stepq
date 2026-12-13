@@ -194,10 +194,16 @@ class Run {
   }
 }
 
-/** Members with their sign-in email, age flag and email choices. */
+/**
+ * Members with their sign-in email, age flag and email choices. `confirmed` also counts Google
+ * and Apple sign-ups: those providers verified the address already, so they get the Welcome
+ * email like email sign-ups even when Supabase left email_confirmed_at empty.
+ */
 const MEMBERS = `
   select p.id, p.display_name, p.username, p.daily_goal, p.created_at, p.plan, u.email,
-    u.email_confirmed_at is not null as confirmed,
+    (u.email_confirmed_at is not null
+      or coalesce(u.raw_app_meta_data -> 'providers', '[]'::jsonb) ?| array['google', 'apple']
+      or u.raw_app_meta_data ->> 'provider' in ('google', 'apple')) as confirmed,
     coalesce(p.birthdate > (current_date - interval '18 years')::date, false) as minor,
     pr.unsubscribed_all_at, pr.tips, pr.weekly, pr.milestones, pr.social, pr.challenges
   from app.profiles p
