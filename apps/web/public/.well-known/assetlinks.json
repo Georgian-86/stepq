@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.stepq.app",
+      "sha256_cert_fingerprints": [
+        "E9:A9:3F:09:10:D2:FF:6A:14:78:E5:A5:57:C5:8D:EC:16:BC:63:27:FC:DC:8B:9E:20:F9:5B:51:50:3A:8C:7D"
+      ]
+    }
+  }
+]
