@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { PREVIEW_MODE } from './preview';
 
 /** How often the home page refreshes the live count and the backers wall. */
-export const PUBLIC_POLL_MS = Number(process.env.NEXT_PUBLIC_PUBLIC_POLL_MS) || 20_000;
+export const PUBLIC_POLL_MS = Number(process.env.NEXT_PUBLIC_PUBLIC_POLL_MS) || 60_000;
 
 /**
  * Live public data (`stats`: the waitlist count; `backers`: the wall), polled from

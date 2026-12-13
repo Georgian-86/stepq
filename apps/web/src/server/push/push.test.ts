@@ -355,4 +355,34 @@ describe.skipIf(!base)('sending (Postgres)', () => {
     const { rows } = await query('select kind from stepq.push_sends order by kind');
     expect(rows.map((r) => r.kind)).toEqual(['evening', 'goal_reached']);
   });
+
+  it('works out streaks and quiet days in the database', async () => {
+    const calls = fakeGoogle();
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const ago = (n: number) =>
+      new Date(Date.parse(`${today}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+    // Riya: at her 8,000 goal the last 3 days (and once before a gap), 3,000 so far today.
+    // Arjun: last walked 3 days ago, nothing today.
+    await query(
+      `insert into app.daily_steps values
+         ($1, $3, 8000), ($1, $4, 9100), ($1, $5, 8400), ($1, $7, 12000), ($1, $8, 3000),
+         ($2, $6, 4000)`,
+      [riya, arjun, ago(1), ago(2), ago(3), ago(3), ago(5), today],
+    );
+    // 21:00 India time: Riya's streak is at risk.
+    expect(await deliver.runNudges(new Date(`${today}T15:30:00Z`))).toBe(1);
+    // 10:30 India time: Arjun last walked 3 days ago, so he gets "come back".
+    const morning = new Date(`${today}T05:00:00Z`);
+    expect(await deliver.runNudges(morning)).toBe(1);
+    const kinds = calls
+      .filter((c) => c.url.includes('fcm'))
+      .map((c) => (c.body as { message: { token: string; data: { kind: string } } }).message)
+      .map((m) => `${m.token}:${m.data.kind}`)
+      .sort();
+    expect(kinds).toEqual([
+      'arjun-phone:comeback',
+      'riya-old:streak_risk',
+      'riya-phone:streak_risk',
+    ]);
+  });
 });
