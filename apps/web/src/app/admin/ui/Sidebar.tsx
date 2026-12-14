@@ -14,6 +14,7 @@ export function SidebarNav({ tables }: { tables: TableInfo[] }) {
   const path = usePathname();
   const onPro = path === '/admin/pro';
   const onMod = path === '/admin/moderation';
+  const onBanners = path === '/admin/banners';
   const main = tables.filter((x) => !x.internal);
   const system = tables.filter((x) => x.internal);
   const item = (on: boolean) =>
@@ -39,8 +40,8 @@ export function SidebarNav({ tables }: { tables: TableInfo[] }) {
       <li>
         <NavLink
           href="/admin"
-          aria-current={current === '' && !onPro && !onMod ? 'page' : undefined}
-          className={item(current === '' && !onPro && !onMod)}
+          aria-current={current === '' && !onPro && !onMod && !onBanners ? 'page' : undefined}
+          className={item(current === '' && !onPro && !onMod && !onBanners)}
         >
           <span className="flex items-center gap-2">
             <AdminIcon name="chart" className="size-4" />
@@ -71,6 +72,18 @@ export function SidebarNav({ tables }: { tables: TableInfo[] }) {
           <span className="flex items-center gap-2">
             <span aria-hidden="true">⚑</span>
             Moderation
+          </span>
+        </NavLink>
+      </li>
+      <li>
+        <NavLink
+          href="/admin/banners"
+          aria-current={onBanners ? 'page' : undefined}
+          className={item(onBanners)}
+        >
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true">▭</span>
+            Home banners
           </span>
         </NavLink>
       </li>
