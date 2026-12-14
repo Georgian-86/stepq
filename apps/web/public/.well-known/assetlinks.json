@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "in.stepq.app",
       "sha256_cert_fingerprints": [
-        "E9:A9:3F:09:10:D2:FF:6A:14:78:E5:A5:57:C5:8D:EC:16:BC:63:27:FC:DC:8B:9E:20:F9:5B:51:50:3A:8C:7D"
+        "86:9F:85:E0:A0:15:2C:EB:F0:7F:4A:11:93:E2:A6:A4:12:C9:4B:BC:11:2D:77:12:38:5E:51:8F:B6:7E:52:96",
+        "6F:CA:13:CE:40:EB:36:2F:2F:37:CB:5C:C2:92:EA:54:FB:CB:CC:E3:0C:D4:38:6B:A5:37:DA:F8:71:75:44:34",
+        "BB:00:B3:23:D8:7E:4F:37:F1:9F:4A:EB:36:25:42:7F:F3:3A:65:4D:49:4B:8D:E7:26:FC:61:85:BF:C3:2E:8A"
       ]
     }
   }
