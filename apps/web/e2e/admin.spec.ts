@@ -10,6 +10,11 @@ test('/admin sends signed-out visitors to the login page, which is not indexed',
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
 
+test('/admin/banners sends signed-out visitors to the login page', async ({ page }) => {
+  await page.goto('/admin/banners');
+  await expect(page).toHaveURL(/\/admin\/login$/);
+});
+
 test('admin data routes answer 404 without an admin session', async ({ request }) => {
   expect((await request.get('/admin/export?t=waitlist')).status()).toBe(404);
   expect((await request.get('/admin/resume/00000000-0000-0000-0000-000000000000')).status()).toBe(
