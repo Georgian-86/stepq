@@ -8,7 +8,11 @@ describe('StepQ blog and SEO/GEO endpoints', () => {
   it('resolves published blog posts with unique slugs and non-empty FAQs', () => {
     const slugs = new Set(BLOG_POSTS.map((p) => p.slug));
     expect(slugs.size).toBe(BLOG_POSTS.length);
-    for (const slug of ['count-steps-without-smartwatch-india', 'walk-and-earn-apps-india']) {
+    for (const slug of [
+      'count-steps-without-smartwatch-india',
+      'walk-and-earn-apps-india',
+      '10000-steps-a-day-india-guide',
+    ]) {
       const post = getBlogPost(slug);
       expect(post).toBeDefined();
       expect(post?.faqs.length).toBeGreaterThanOrEqual(3);
