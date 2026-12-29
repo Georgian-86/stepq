@@ -55,6 +55,9 @@ export function Footer({ content = site }: { content?: SiteContent }) {
               A walking app for India. Walk with friends <br className="hidden sm:inline" />
               and earn rewards for every step milestone.
             </p>
+            <Link href="/blog" className={`${linkClass} self-start`}>
+              StepQ Blog
+            </Link>
           </div>
           <div className="grid grid-cols-2 gap-x-l gap-y-[40px] sm:grid-cols-3">
             <Column title="Get involved">
@@ -80,11 +83,6 @@ export function Footer({ content = site }: { content?: SiteContent }) {
               </li>
             </Column>
             <Column title="Company">
-              <li>
-                <Link href="/blog" className={linkClass}>
-                  Blog
-                </Link>
-              </li>
               <li>
                 <ModalLink modal="founder" params={{ topic: 'partnership' }} className={linkClass}>
                   Collaborate with us

@@ -352,6 +352,11 @@ stepq.in uses **no advertising, analytics or tracking cookies** and loads no thi
 - **What:** your answer to the cookie banner (accept or decline), when you gave it, the banner version and a random ID your browser made, so the banner doesn't show again. The same answer and ID are recorded on our server as proof of your choice, with no IP address or other detail that identifies you.
 - **How long:** until you clear your browser's site data. If the banner changes, we ask again.
 
+### stepq.blogPopup.seen (local storage)
+
+- **What:** remembers that you already saw the waitlist pop-up on our blog so it does not interrupt you again on other articles.
+- **How long:** until you clear your browser's site data.
+
 ### Form confirmations (session storage)
 
 - **What:** after you send a waitlist or job application form, your place in the queue or the email we'll reply to, so the confirmation page can show it without putting it in the link.

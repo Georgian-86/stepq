@@ -10,7 +10,8 @@ const call = vi.fn();
 vi.mock('@/lib/api', async (orig) => ({ ...(await orig<object>()), call }));
 
 const { WaitlistProvider } = await import('./WaitlistState');
-const { WaitlistPopup, POPUP_DELAY_MS } = await import('./WaitlistPopup');
+const { WaitlistPopup, POPUP_DELAY_MS, resetBlogPopupMemoryForTest } =
+  await import('./WaitlistPopup');
 
 function renderPopup(extra?: React.ReactNode) {
   return render(
@@ -29,6 +30,7 @@ describe('WaitlistPopup', () => {
     pathname = '/';
     window.sessionStorage.clear();
     window.localStorage.clear();
+    resetBlogPopupMemoryForTest();
     window.history.replaceState(null, '', '/');
     Object.defineProperty(navigator, 'webdriver', { value: false, configurable: true });
     call.mockReset();
@@ -86,6 +88,22 @@ describe('WaitlistPopup', () => {
 
     pathname = '/';
     Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
+    renderPopup();
+    act(() => vi.advanceTimersByTime(POPUP_DELAY_MS));
+    expect(popup()).toBeNull();
+  });
+
+  it('shows only once across /blog pages even after dismissing or navigating to another post', () => {
+    pathname = '/blog';
+    const first = renderPopup();
+    act(() => vi.advanceTimersByTime(POPUP_DELAY_MS));
+    expect(popup()).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    act(() => vi.advanceTimersByTime(500));
+    expect(popup()).toBeNull();
+    first.unmount();
+
+    pathname = '/blog/walk-and-earn-apps-india';
     renderPopup();
     act(() => vi.advanceTimersByTime(POPUP_DELAY_MS));
     expect(popup()).toBeNull();
