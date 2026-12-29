@@ -255,6 +255,123 @@ Instead of copying ad-heavy reward loops, we built StepQ around what phone-only 
 
 Want honest walking perks without the ad clutter or fake-cash hype? Lock your handle early and [join the StepQ waitlist](/#waitlist).`,
   },
+  {
+    slug: '10000-steps-a-day-india-guide',
+    title: '10,000 Steps a Day in India: Km, Calories Burned & How to Hit It Without Burning Out',
+    seoTitle: '10000 Steps a Day India: Km, Calories Burned & Benefits',
+    description:
+      '10,000 steps is ~6.5–8 km and ~260–475+ kcal burned (estimate). Compare 5k–12k daily targets for India, get snack-walking tips, and join the StepQ waitlist.',
+    category: 'Habits & Health',
+    publishedAt: '2026-12-29',
+    updatedAt: '2026-12-29',
+    readingTime: '6 min read',
+    keywords: [
+      '10000 steps a day benefits and calories burned India',
+      '10000 steps in km',
+      'how many steps a day for weight loss India',
+    ],
+    pikoMood: 'nudge',
+    coverKicker: 'Daily step goals in India',
+    coverAlt:
+      'StepQ mascot Piko nudging walkers toward daily 5,000 to 12,000 step goals in India without burnout',
+    faqs: [
+      {
+        question: 'How many km is 10,000 steps, and how many calories does it burn in India?',
+        answer:
+          '10,000 steps covers roughly 6.5 to 8 km depending on stride length and takes about 85 to 105 minutes of steady walking. As a general walking estimate — not a medical measure — flat walking burns roughly 260 to 475+ kcal across 55 to 85 kg body weights, varying with pace and terrain.',
+      },
+      {
+        question: 'How many steps a day do I need for weight loss in India?',
+        answer:
+          'You do not need 10,000 steps on Day 1 — stepping up from ~3,500 daily steps to a steady 7,000 to 8,000 steps a day is enough to build solid momentum. Paired with balanced home meals, that extra movement supports consistent calorie burn without burning you out.',
+      },
+      {
+        question: 'Do indoor pacing and post-dinner shatapavali count without a smartwatch?',
+        answer:
+          'Yes, indoor pacing and post-dinner shatapavali both register when an app reads your phone built-in motion sensor instead of outdoor-only GPS. Keep your phone in your trouser pocket — not in a handbag or on your desk — so it counts call pacing, corridor loops, and terrace walks accurately.',
+      },
+      {
+        question: 'Is StepQ live on app stores right now, and does it pay UPI cash?',
+        answer:
+          'No — StepQ is currently in pre-launch for Android and iOS, with waitlist signups and custom @username reservations open at stepq.in. It does not pay UPI cash; Piko rewards steady walking with brand coupons, vouchers, and merchandise while staying aligned with India DPDP Act 2023 privacy rules.',
+      },
+    ],
+    bodyMarkdown: `**10,000 steps works out to roughly 6.5 to 8 km — about 85 to 105 minutes of steady walking — and burns an estimated 260 to 475+ kcal depending on your weight.** You don't need to hit 10,000 from Day 1, though: most everyday walkers already build strong health and weight-loss momentum around **7,000 to 8,000 steps** a day.
+
+That matters in India. Between 40°C afternoons, monsoon puddles, and nine-hour desk shifts, forcing one clean 90-minute outdoor walk every evening rarely survives past week two. Splitting your movement into smaller pockets across the day works far better — especially when your phone counts every step quietly in the background with [**StepQ**](/#waitlist) (currently open for pre-launch waitlist signups).
+
+*(Note: Distance, walking time, and calorie figures below are general walking estimates for habit motivation, not medical advice or StepQ-claimed metrics.)*
+
+## 10,000 Steps in Km & Approximate Calories Burned
+
+**For most Indian walkers, 10,000 steps covers ~6.5 to 8 km over 85 to 105 minutes and burns roughly 260 to 475+ kcal as a general estimate.** Your real numbers shift with height, stride length, body weight, and pace, so treat these as practical everyday benchmarks rather than lab measurements:
+
+- **Distance (10000 steps in km):** Around **6.5 km** with a shorter stride (~65 cm), and closer to **7.5 to 8 km** with a longer stride (~75–80 cm).
+- **Walking time:** Roughly **85 to 105 minutes** total across the day at a steady, comfortable pace.
+- **Approximate calories burned (flat, steady walking):**
+  - **~55 kg walker:** ~260–320 kcal
+  - **~70 kg walker:** ~330–400 kcal
+  - **~85 kg walker:** ~400–475+ kcal
+
+Pick up your pace, walk up a flyover, or take apartment stairs and you'll burn more. Window-shop slowly through a mall and you'll sit at the lower end.
+
+### Why 7,000–8,000 Steps Already Pays Off (Weight Loss Context in India)
+
+**Jumping from a 3,500-step desk day to 7,000–8,000 daily steps already delivers strong heart health and fat-loss momentum without burning you out.** If you landed here searching **10000 steps a day benefits and calories burned India** or wondering **how many steps a day for weight loss India** actually makes sense, take the pressure off: 10,000 is not a pass-or-fail cutoff.
+
+Going from 3,500 steps to 7,500 breaks up long sitting blocks, keeps energy steadier after rice or roti meals, and adds consistent daily calorie burn alongside sensible home food. Make 7,500 your weekday baseline and treat 10,000+ as a bonus.
+
+## 5,000 vs. 7,500 vs. 10,000 vs. 12,000 Steps Compared
+
+**Start at 5,000 steps if you're restarting after long desk weeks, aim for 7,500 as your everyday sweet spot, and save 10,000–12,000 for active full-day routines.** Here is how each target compares using general walking estimates (~65–80 cm stride, steady pace):
+
+| Step Target | Approx. Distance | Rough Walking Time | Realistic Daily Fit (India) |
+| :--- | :--- | :--- | :--- |
+| **5,000 steps** | ~3.3 – 4.0 km | ~45 – 55 min | Realistic starter target for busy WFH days or exam weeks. |
+| **7,500 steps** | ~4.9 – 6.0 km | ~65 – 80 min | Sweet spot for heart health, daily energy, and steady weight-loss momentum. |
+| **10,000 steps** | ~6.5 – 8.0 km | ~85 – 105 min | Strong full-day target split across morning walks, errands, and evening strolls. |
+| **12,000 steps** | ~7.8 – 9.6 km | ~105 – 125 min | High-movement days, active metro commutes, or weekend group walks. |
+
+Not sure your phone is catching indoor rounds properly? Read our guide on [how to count steps on your phone without a smartwatch](/blog/count-steps-without-smartwatch-india).
+
+## Why Hitting 10,000 Steps in India Hits Different
+
+**Generic 10,000-step advice assumes mild weather and empty sidewalks, neither of which matches Indian cities.** Heat, rains, and desk-heavy commutes break an unbroken 90-minute outdoor routine fast:
+
+- **40°C summer afternoons:** Walking outdoors at 1 PM in Delhi, Pune, Ahmedabad, or Chennai invites heat exhaustion fast — early mornings or indoor movement work much better.
+- **Monsoon puddles and uneven footpaths:** Waterlogged lanes, missing pavements, and scooters cutting corners turn an unbroken 90-minute walk into an obstacle course during peak rains.
+- **Desk shifts and sitting commutes:** Nine hours on screens plus an hour stuck in a cab or metro often leaves you hovering near 3,000 steps by 8 PM.
+
+Trying to clear 10,000 steps in one tired late-evening slog burns people out by Friday. Breaking movement into small chunks fixes that.
+
+## The "Snack Walking" Playbook: Stack Steps Effortlessly
+
+**The easiest way to hit 7,500 to 10,000 steps is "snack walking" — stacking four or five short, 10-to-20-minute walks into routines you already have.** Put together, these everyday pockets quietly fill your step goal before bedtime:
+
+1. **Take a 20–25 minute morning walk (~2,200–2,800 steps):** Beat the heat with rounds in your society park, or walk to the metro station instead of hailing a short auto ride.
+2. **Pace during work or college calls (~1,500–2,500 steps):** Walk indoors during two 15-minute phone calls under a fan or AC — just keep your phone in your trouser pocket rather than a handbag or on the desk so it catches every step.
+3. **Run *kirana* and chai errands on foot (~1,000–1,500 steps):** Skip the scooter or quick-delivery app for milk, fruit, or an evening chai within 500 metres. Five minutes out and five minutes back adds up quickly.
+4. **Do a post-dinner *shatapavali* (~1,000–1,500 steps):** A relaxed 10–15 minute stroll on your terrace or building lane after dinner aids digestion and closes the final gap before sleep.
+5. **Add ~1,000 steps per week:** Sitting near 4,000 right now? Hit 5,000 for seven straight days first, then nudge up gradually without sore calves.
+
+## Turn Step Targets Into a Lasting Habit: Meet StepQ
+
+**Sticking past week two is much easier when daily steps feed a flexible target, a local walking crew, and honest perks instead of a dull chart or endless ads.** That is why we're building [**StepQ**](/) — an Indian walking app currently in **pre-launch** for Android and iOS (not live on Google Play or the Apple App Store yet), with waitlist signups and custom \`@username\` reservations open on [stepq.in](/#waitlist).
+
+Plain step counters get boring fast, while many reward apps drown walkers in video-ad loops and fake cash hype. *(See our honest teardown of fake UPI claims in our guide to [walk and earn apps in India](/blog/walk-and-earn-apps-india).)*
+
+Here is what we're building into StepQ for everyday Indian walkers:
+
+- **No smartwatch needed:** Tracks steps quietly through your phone's built-in counter, catching society park rounds, metro commutes, and indoor pacing alike.
+- **Flexible 5,000–12,000+ StepQ Score & hydration:** Set targets that fit your week, build your daily **StepQ Score**, and get **water intake reminders** — especially useful during Indian summers.
+- **Honest Piko milestone rewards:** Our mascot **Piko** (*"Piko pays you to walk"*) rewards steady walking with **brand coupons, vouchers, and merchandise** on the reward wall — never fake UPI cash claims.
+- **Friend challenges & Mumbai QRuns:** Team up with friends for weekly or monthly challenges, or show up for **QRuns**, StepQ's community walking meetups in Mumbai (Marine Drive, Carter Road, Shivaji Park, Juhu).
+- **DPDP Act 2023 privacy:** StepQ never sells personal data or uses step activity for targeted ads, and \`stepq.in\` runs with zero ad-tracking cookies. See our [privacy policy](/privacy) for full details.
+
+*(Note: StepQ is a motivational habit app, not a medical device.)*
+
+Pick a daily target you can actually repeat tomorrow — 5,000, 7,500, or 10,000 — and [reserve your StepQ @username on the waitlist](/#waitlist) before launch.`,
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
