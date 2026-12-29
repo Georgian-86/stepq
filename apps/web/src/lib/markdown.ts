@@ -59,6 +59,10 @@ export function renderSafeMarkdown(
       },
     },
   });
-  const html = marked.parse(markdown, { async: false });
+  const rawHtml = marked.parse(markdown, { async: false });
+  const html = rawHtml.replace(
+    /<table>([\s\S]*?)<\/table>/g,
+    '<div class="table-wrap"><table>$1</table></div>',
+  );
   return { html, headings };
 }

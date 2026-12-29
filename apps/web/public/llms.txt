@@ -15,6 +15,7 @@
 - [Home & Waitlist](https://stepq.in/): Pre-launch overview, live waitlist counter, and `@username` reservation.
 - [StepQ Blog](https://stepq.in/blog): Phone step tracking guides, Indian walking habits, and QRuns updates.
 - [Count Steps Without a Smartwatch (India Guide)](https://stepq.in/blog/count-steps-without-smartwatch-india): Complete guide on phone accelerometers vs. GPS, pocket carry accuracy, and Android OEM battery-saver fixes.
+- [Walk and Earn Apps in India (Honest Guide)](https://stepq.in/blog/walk-and-earn-apps-india): Reality check on UPI cash claims, comparison of StepSetGo/Sweatcoin/Growfitter/CashWalk, and StepQ's coupon/merch model.
 - [Ambassadors](https://stepq.in/ambassadors): Campus, office, and housing society walking club programme (18+ in India).
 - [Join the Team](https://stepq.in/join-the-team): Founding intern roles in Mumbai.
 - [Privacy Policy](https://stepq.in/privacy): DPDP Act 2023 privacy and data commitments.
