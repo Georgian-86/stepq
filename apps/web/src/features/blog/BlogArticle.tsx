@@ -12,6 +12,11 @@ const articleProse =
   '[&_h3]:type-web-h3 [&_h3]:mt-[28px] [&_h3]:mb-[12px] [&_h3]:text-ink ' +
   '[&_p]:mb-[20px] [&_ul]:mb-[24px] [&_ul]:list-disc [&_ul]:space-y-[8px] [&_ul]:pl-[24px] ' +
   '[&_ol]:mb-[24px] [&_ol]:list-decimal [&_ol]:space-y-[8px] [&_ol]:pl-[24px] ' +
+  '[&_code]:rounded-[6px] [&_code]:bg-mint [&_code]:px-[6px] [&_code]:py-[2px] [&_code]:text-ink [&_code]:type-web-small ' +
+  '[&_.table-wrap]:my-[24px] [&_.table-wrap]:overflow-x-auto [&_.table-wrap]:rounded-m [&_.table-wrap]:edge [&_.table-wrap]:bg-white ' +
+  '[&_table]:w-full [&_table]:min-w-[540px] [&_table]:border-collapse ' +
+  '[&_th]:border-b [&_th]:border-line [&_th]:bg-mint [&_th]:px-m [&_th]:py-[12px] [&_th]:text-left [&_th]:type-web-small-strong [&_th]:text-ink ' +
+  '[&_td]:border-b [&_td]:border-line [&_td]:px-m [&_td]:py-[12px] [&_td]:align-top [&_td]:type-web-small [&_tr:last-child_td]:border-b-0 ' +
   '[&_a]:font-bold [&_a]:text-deep [&_a]:underline [&_strong]:text-ink';
 
 /** StepQ article template with TOC sidebar, visible AEO FAQs, and JSON-LD schema. */
