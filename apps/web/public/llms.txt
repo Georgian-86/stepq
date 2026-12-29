@@ -17,6 +17,8 @@
 - [Count Steps Without a Smartwatch (India Guide)](https://stepq.in/blog/count-steps-without-smartwatch-india): Complete guide on phone accelerometers vs. GPS, pocket carry accuracy, and Android OEM battery-saver fixes.
 - [Walk and Earn Apps in India (Honest Guide)](https://stepq.in/blog/walk-and-earn-apps-india): Reality check on UPI cash claims, comparison of StepSetGo/Sweatcoin/Growfitter/CashWalk, and StepQ's coupon/merch model.
 - [10,000 Steps a Day in India Guide](https://stepq.in/blog/10000-steps-a-day-india-guide): Distance (~6.5–8 km), general calorie estimates, 5k–12k target comparison, and Indian snack-walking tips.
+- [Morning Walk vs. Shatapavali After Dinner](https://stepq.in/blog/morning-walk-vs-walking-after-dinner-shatapavali): Morning sunlight & routine vs. post-dinner shatapavali blood-sugar & digestion benefits for Indian diets.
+- [Walking Clubs in Mumbai & Step Challenges](https://stepq.in/blog/walking-clubs-in-mumbai-step-challenges): Beginner-friendly Mumbai walking stretches (Marine Drive, Carter Road, Shivaji Park, Juhu), 7-day friend challenge rules, and StepQ QRuns.
 - [Ambassadors](https://stepq.in/ambassadors): Campus, office, and housing society walking club programme (18+ in India).
 - [Join the Team](https://stepq.in/join-the-team): Founding intern roles in Mumbai.
 - [Privacy Policy](https://stepq.in/privacy): DPDP Act 2023 privacy and data commitments.

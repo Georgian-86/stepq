@@ -12,6 +12,8 @@ describe('StepQ blog and SEO/GEO endpoints', () => {
       'count-steps-without-smartwatch-india',
       'walk-and-earn-apps-india',
       '10000-steps-a-day-india-guide',
+      'morning-walk-vs-walking-after-dinner-shatapavali',
+      'walking-clubs-in-mumbai-step-challenges',
     ]) {
       const post = getBlogPost(slug);
       expect(post).toBeDefined();

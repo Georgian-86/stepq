@@ -81,6 +81,11 @@ export function Footer({ content = site }: { content?: SiteContent }) {
             </Column>
             <Column title="Company">
               <li>
+                <Link href="/blog" className={linkClass}>
+                  Blog
+                </Link>
+              </li>
+              <li>
                 <ModalLink modal="founder" params={{ topic: 'partnership' }} className={linkClass}>
                   Collaborate with us
                 </ModalLink>
