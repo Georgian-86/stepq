@@ -11,6 +11,10 @@ import { useWaitlist } from './WaitlistState';
 export const POPUP_DELAY_MS = 5000;
 /** Lets the end-to-end test see the pop-up in an automated browser. */
 export const FORCE_KEY = 'stepq.popup.force';
+/** Ensures the timed pop-up appears at most once across all /blog pages. */
+export const BLOG_POPUP_SEEN_KEY = 'stepq.blogPopup.seen';
+
+let blogPopupSeenMemory = false;
 
 /** Pages where a sales pop-up would get in the way. */
 const QUIET_PATHS = [
@@ -26,6 +30,8 @@ const QUIET_PATHS = [
   /\/received$/,
 ];
 
+const isBlogPath = (pathname: string) => pathname === '/blog' || pathname.startsWith('/blog/');
+
 function forced(): boolean {
   try {
     return window.localStorage.getItem(FORCE_KEY) === '1';
@@ -34,11 +40,30 @@ function forced(): boolean {
   }
 }
 
+function blogPopupSeen(): boolean {
+  if (blogPopupSeenMemory) return true;
+  try {
+    return window.localStorage.getItem(BLOG_POPUP_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markBlogPopupSeen() {
+  blogPopupSeenMemory = true;
+  try {
+    window.localStorage.setItem(BLOG_POPUP_SEEN_KEY, '1');
+  } catch {
+    // Storage blocked: in-memory flag still stops repeat pop-ups during this session.
+  }
+}
+
 /** Whether, right now, the pop-up may open. Re-checked when the timer fires. */
 export function popupAllowed(pathname: string): boolean {
   if (QUIET_PATHS.some((re) => re.test(pathname))) return false;
   // Automated browsers (tests, Lighthouse, crawlers) don't get it unless a test asks.
   if (navigator.webdriver && !forced()) return false;
+  if (isBlogPath(pathname) && !forced() && blogPopupSeen()) return false;
   // Not on top of another dialog, and not while someone is already using the page's form.
   if (document.querySelector('[role="dialog"]')) return false;
   if (new URLSearchParams(window.location.search).has('modal')) return false;
@@ -46,11 +71,16 @@ export function popupAllowed(pathname: string): boolean {
   return true;
 }
 
+/** Test helper so unit tests start with clean in-memory state. */
+export function resetBlogPopupMemoryForTest() {
+  blogPopupSeenMemory = false;
+}
+
 /**
  * The timed waitlist pop-up (client request, not in Figma): 5 s after every page load,
- * including refreshes; closing it hides it until the next load. Skipped for people who already
- * joined, who are using the page's waitlist form, on quiet pages, and when another dialog is
- * open. Joining from it opens W02 (reserve a username) as usual.
+ * including refreshes; closing it hides it until the next load. On /blog pages it opens
+ * at most once per browser. Skipped for people who already joined, who are using the page's
+ * waitlist form, on quiet pages, and when another dialog is open.
  */
 export function WaitlistPopup() {
   const pathname = usePathname();
@@ -67,6 +97,7 @@ export function WaitlistPopup() {
     document.addEventListener('focusin', onFocus);
     const t = window.setTimeout(() => {
       if (cancelled || !popupAllowed(pathname)) return;
+      if (isBlogPath(pathname)) markBlogPopupSeen();
       setOpen(true);
     }, POPUP_DELAY_MS);
     return () => {
