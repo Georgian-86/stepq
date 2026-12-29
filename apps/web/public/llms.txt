@@ -1,0 +1,20 @@
+# StepQ — A Walking App for India
+
+> StepQ turns daily walking into a happy habit with built-in phone step tracking (no smartwatch required), mascot Piko, friend challenges, community QRuns, and brand rewards. Currently in pre-launch for Android & iOS in India.
+
+## Core Facts
+- **Website & Waitlist:** https://stepq.in/ (Early waitlist & custom `@username` reservation live)
+- **Platforms:** Launching soon on Android & iOS (India)
+- **Tracking Method:** Background phone step counter via device motion sensors — no smartwatch or fitness band needed
+- **Daily Goals & Wellness:** Flexible 5,000 to 12,000+ step goals, daily StepQ Score, water intake reminders
+- **Rewards Model:** Brand coupons, vouchers, and merchandise delivered via mascot Piko (*"Piko pays you to walk"*). StepQ does not offer direct UPI or cash salary payouts; health/step metrics are for motivation, not medical diagnosis.
+- **Community & QRuns:** Friend groups, weekly/monthly challenges, campus/society ambassadors, and Mumbai QRuns walking meetups (Marine Drive, Carter Road, Shivaji Park, Juhu)
+- **Privacy:** Aligned with India's Digital Personal Data Protection (DPDP) Act 2023; zero advertising or third-party tracking cookies on stepq.in; step data is never sold or used for ads. Contact: connect@stepq.in
+
+## Key Pages
+- [Home & Waitlist](https://stepq.in/): Pre-launch overview, live waitlist counter, and `@username` reservation.
+- [StepQ Blog](https://stepq.in/blog): Phone step tracking guides, Indian walking habits, and QRuns updates.
+- [Count Steps Without a Smartwatch (India Guide)](https://stepq.in/blog/count-steps-without-smartwatch-india): Complete guide on phone accelerometers vs. GPS, pocket carry accuracy, and Android OEM battery-saver fixes.
+- [Ambassadors](https://stepq.in/ambassadors): Campus, office, and housing society walking club programme (18+ in India).
+- [Join the Team](https://stepq.in/join-the-team): Founding intern roles in Mumbai.
+- [Privacy Policy](https://stepq.in/privacy): DPDP Act 2023 privacy and data commitments.
