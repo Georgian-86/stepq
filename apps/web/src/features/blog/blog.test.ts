@@ -5,7 +5,7 @@ import { BLOG_POSTS, getBlogPost } from '@/content/blog';
 import { renderSafeMarkdown } from '@/lib/markdown';
 
 describe('StepQ blog and SEO/GEO endpoints', () => {
-  it('resolves published blog posts with unique slugs and non-empty FAQs', () => {
+  it('resolves all published blog posts with unique slugs, FAQs, and zero AI long dashes', () => {
     const slugs = new Set(BLOG_POSTS.map((p) => p.slug));
     expect(slugs.size).toBe(BLOG_POSTS.length);
     for (const slug of [
@@ -14,10 +14,19 @@ describe('StepQ blog and SEO/GEO endpoints', () => {
       '10000-steps-a-day-india-guide',
       'morning-walk-vs-walking-after-dinner-shatapavali',
       'walking-clubs-in-mumbai-step-challenges',
+      'japanese-walking-vs-6-6-6-walking-rule-india',
     ]) {
       const post = getBlogPost(slug);
       expect(post).toBeDefined();
       expect(post?.faqs.length).toBeGreaterThanOrEqual(3);
+      expect(post?.title).not.toMatch(/[—–]/);
+      expect(post?.seoTitle).not.toMatch(/[—–]/);
+      expect(post?.description).not.toMatch(/[—–]/);
+      expect(post?.bodyMarkdown).not.toMatch(/[—–]/);
+      for (const faq of post?.faqs ?? []) {
+        expect(faq.question).not.toMatch(/[—–]/);
+        expect(faq.answer).not.toMatch(/[—–]/);
+      }
     }
   });
 

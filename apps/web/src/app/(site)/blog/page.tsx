@@ -4,20 +4,20 @@ import { BLOG_POSTS, SITE_URL } from '@/content/blog';
 import { BlogIndex } from '@/features/blog/BlogIndex';
 
 export const metadata: Metadata = {
-  title: 'Blog — Phone Step Tracking & Walking Guides India',
+  title: 'Blog: Phone Step Tracking & Walking Guides India',
   description:
     'Practical guides on counting steps without a smartwatch, honest walking reward apps in India, daily step goals, and Mumbai QRuns.',
   alternates: { canonical: '/blog' },
   openGraph: {
     type: 'website',
     url: '/blog',
-    title: 'StepQ Blog — Phone Step Tracking & Walking Guides India',
+    title: 'StepQ Blog: Phone Step Tracking & Walking Guides India',
     description:
       'Practical guides on counting steps without a smartwatch, honest walking reward apps in India, and QRuns.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'StepQ Blog — Phone Step Tracking & Walking Guides India',
+    title: 'StepQ Blog: Phone Step Tracking & Walking Guides India',
     description:
       'Practical guides on counting steps without a smartwatch, honest walking reward apps in India, and QRuns.',
   },
