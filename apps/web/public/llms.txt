@@ -1,11 +1,11 @@
-# StepQ — A Walking App for India
+# StepQ: A Walking App for India
 
 > StepQ turns daily walking into a happy habit with built-in phone step tracking (no smartwatch required), mascot Piko, friend challenges, community QRuns, and brand rewards. Currently in pre-launch for Android & iOS in India.
 
 ## Core Facts
 - **Website & Waitlist:** https://stepq.in/ (Early waitlist & custom `@username` reservation live)
 - **Platforms:** Launching soon on Android & iOS (India)
-- **Tracking Method:** Background phone step counter via device motion sensors — no smartwatch or fitness band needed
+- **Tracking Method:** Background phone step counter via device motion sensors, no smartwatch or fitness band needed
 - **Daily Goals & Wellness:** Flexible 5,000 to 12,000+ step goals, daily StepQ Score, water intake reminders
 - **Rewards Model:** Brand coupons, vouchers, and merchandise delivered via mascot Piko (*"Piko pays you to walk"*). StepQ does not offer direct UPI or cash salary payouts; health/step metrics are for motivation, not medical diagnosis.
 - **Community & QRuns:** Friend groups, weekly/monthly challenges, campus/society ambassadors, and Mumbai QRuns walking meetups (Marine Drive, Carter Road, Shivaji Park, Juhu)
@@ -14,11 +14,12 @@
 ## Key Pages
 - [Home & Waitlist](https://stepq.in/): Pre-launch overview, live waitlist counter, and `@username` reservation.
 - [StepQ Blog](https://stepq.in/blog): Phone step tracking guides, Indian walking habits, and QRuns updates.
-- [Count Steps Without a Smartwatch (India Guide)](https://stepq.in/blog/count-steps-without-smartwatch-india): Complete guide on phone accelerometers vs. GPS, pocket carry accuracy, and Android OEM battery-saver fixes.
-- [Walk and Earn Apps in India (Honest Guide)](https://stepq.in/blog/walk-and-earn-apps-india): Reality check on UPI cash claims, comparison of StepSetGo/Sweatcoin/Growfitter/CashWalk, and StepQ's coupon/merch model.
-- [10,000 Steps a Day in India Guide](https://stepq.in/blog/10000-steps-a-day-india-guide): Distance (~6.5–8 km), general calorie estimates, 5k–12k target comparison, and Indian snack-walking tips.
-- [Morning Walk vs. Shatapavali After Dinner](https://stepq.in/blog/morning-walk-vs-walking-after-dinner-shatapavali): Morning sunlight & routine vs. post-dinner shatapavali blood-sugar & digestion benefits for Indian diets.
-- [Walking Clubs in Mumbai & Step Challenges](https://stepq.in/blog/walking-clubs-in-mumbai-step-challenges): Beginner-friendly Mumbai walking stretches (Marine Drive, Carter Road, Shivaji Park, Juhu), 7-day friend challenge rules, and StepQ QRuns.
+- [Count Steps Without a Smartwatch (India Guide)](https://stepq.in/blog/count-steps-without-smartwatch-india): Offline phone step tracking, Health Connect, ad-free pedometers, Android battery fixes, and auto-rickshaw ghost steps.
+- [Walk and Earn Apps in India (Honest Guide)](https://stepq.in/blog/walk-and-earn-apps-india): Reality check on paise/UPI cash claims, comparison of StepSetGo/Sweatcoin/WeWard/Growfitter, insurer active-day programs, and StepQ's coupon/merch model.
+- [10,000 Steps a Day in India Guide](https://stepq.in/blog/10000-steps-a-day-india-guide): Why 7,000 is the new 10,000, steps-to-km guide (5k/8k/10k), brisk walking for belly fat, and snack-walking tips.
+- [Morning Walk vs. Shatapavali After Dinner](https://stepq.in/blog/morning-walk-vs-walking-after-dinner-shatapavali): Morning sunlight & routine vs. post-dinner shatapavali ("fart walk") blood sugar & digestion benefits, plus silent walking.
+- [Walking Clubs in Mumbai & Step Challenges](https://stepq.in/blog/walking-clubs-in-mumbai-step-challenges): Mumbai Coastal Road promenade, Marine Drive, Carter Road, Shivaji Park, Juhu, 7-day friend challenge rules, and StepQ QRuns.
+- [Japanese Walking Method vs. 6-6-6 Rule in India](https://stepq.in/blog/japanese-walking-vs-6-6-6-walking-rule-india): 30-min interval walking vs 72-min 6-6-6 workout, silent walking, and belly fat reality check.
 - [Ambassadors](https://stepq.in/ambassadors): Campus, office, and housing society walking club programme (18+ in India).
 - [Join the Team](https://stepq.in/join-the-team): Founding intern roles in Mumbai.
 - [Privacy Policy](https://stepq.in/privacy): DPDP Act 2023 privacy and data commitments.

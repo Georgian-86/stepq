@@ -21,7 +21,7 @@ export function BlogIndex() {
             id="blog-hero-title"
             className="type-web-hero max-w-[900px] text-ink max-md:text-[44px] max-md:leading-[48px]"
           >
-            Walk smarter in India — no smartwatch needed.
+            Walk smarter in India, no smartwatch needed.
           </h1>
           <p className="type-web-lead max-w-[720px] text-muted">
             Practical guides on counting steps from your phone, avoiding battery-draining GPS apps,
@@ -45,7 +45,7 @@ export function BlogIndex() {
               Latest guides
             </h2>
             <p className="type-web-body text-muted">
-              No hype, no spammy clickbait — just practical walking guides built for Indian phones
+              No hype and no spammy clickbait, just practical walking guides built for Indian phones
               and routines.
             </p>
           </div>

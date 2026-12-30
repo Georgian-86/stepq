@@ -161,8 +161,8 @@ export function BlogArticle({ post }: { post: BlogPost }) {
                 Tired of solo step counters or GPS battery drain?
               </p>
               <p className="type-web-body text-muted">
-                StepQ counts daily steps in the background using just your phone, pairs goals
-                (5k–12k+) with Piko, and unlocks real brand perks.
+                StepQ counts daily steps in the background using just your phone, pairs goals (5k to
+                12k+) with Piko, and gives you real brand perks.
               </p>
             </div>
             <Link href={WAITLIST_HREF} className={buttonClass('primary', 'shrink-0')}>
