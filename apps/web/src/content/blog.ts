@@ -885,6 +885,111 @@ Our mascot **Piko** (*"Piko pays you to walk"*) rewards steady walking habits wi
 
 *Quick heads-up: these city walk notes and StepQ features are meant for everyday habit motivation, not medical advice, and StepQ is not a medical device. Message two neighbours or flatmates for a 6:30 AM coffee walk this week, and [reserve your crew's \`@usernames\` on the StepQ waitlist](/#waitlist) before Android and iOS launch.*`,
   },
+  {
+    slug: 'steps-to-km-calories-guide-india',
+    title: 'How Many Steps in 1 Km? Steps to Km & Calories Guide for Indian Walkers',
+    seoTitle: 'How Many Steps in 1 Km? Steps to Km & Calories (India)',
+    description:
+      'Wondering how many steps in 1 km? Check 5000 and 8000 steps in km, rough calories burned, simple Indian landmark distances, and join the StepQ waitlist.',
+    category: 'Habits & Health',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+    readingTime: '6 min read',
+    keywords: [
+      'how many steps in 1 km',
+      '8000 steps in km',
+      '5000 steps in km',
+      '1000 steps in km calculator',
+      'how many steps is 5 km',
+    ],
+    pikoMood: 'nudge',
+    coverKicker: 'Steps to km guide',
+    coverAlt:
+      'StepQ mascot Piko alongside a steps-to-km and calories conversion chart for Indian walkers',
+    faqs: [
+      {
+        question: 'How many steps in 1 km for an average Indian walker?',
+        answer:
+          'For most Indian adults, 1 km works out to roughly 1,300 to 1,500 steps. Shorter strides or relaxed indoor walks sit closer to 1,500 steps per km, while taller walkers and brisk park laps fall closer to 1,300.',
+      },
+      {
+        question: 'How far is 8000 steps in km, and how many calories does it burn?',
+        answer:
+          '8,000 steps comes out to roughly 5.3 to 6.1 km, which takes around 70 to 85 minutes at a steady pace. On flat ground, that burns roughly 210 to 380 kcal depending on your body weight and how fast you walk.',
+      },
+      {
+        question: 'How many steps is 5 km? Is it the same as 5000 steps in km?',
+        answer:
+          'No, those are two different distances. Covering 5 km takes roughly 6,500 to 7,500 steps for most walkers, while 5,000 steps only gets you about 3.3 to 3.8 km.',
+      },
+      {
+        question: 'How does StepQ track steps and goals without a smartwatch?',
+        answer:
+          "StepQ picks up movement quietly from your Android phone or iPhone's built-in hardware step counter, so keeping your phone in your pocket tracks indoor and outdoor walks with no wearable or constant GPS drain. You can join the pre-launch waitlist and reserve your @username at stepq.in for 5,000 to 12,000+ daily targets, Piko brand coupons, vouchers, and merch (never UPI cash), Mumbai QRuns, and DPDP Act 2023 privacy.",
+      },
+    ],
+    bodyMarkdown: `Most days, this happens right after dinner or a late evening society round. You pull your phone out of your pocket, see something like 6,200 steps on the screen, and immediately wonder if you actually covered 4 km or barely crossed 3.
+
+So here is the quick answer before anything else: for most Indian adults, **how many steps in 1 km** works out to roughly **1,300 to 1,500 steps**, depending on your height and how briskly you walk. Using that everyday thumb rule, **5000 steps in km** comes out to roughly **3.3 to 3.8 km**, and **8000 steps in km** lands around **5.3 to 6.1 km**.
+
+Most phone step apps actually confuse people more because they flash hyper-specific numbers like "4.38 km" or "219 kcal" on the home screen. Those neat decimals look scientific, even though your phone is only making a rough guess. Once you keep two or three simple benchmarks in your head and picture what 5,000 or 8,000 steps looks like around familiar Indian parks and lanes, you can estimate any walk in two seconds.
+
+## Steps to Km, Time, and Calories Burned Table
+
+Here is a practical reference chart from **1,000 to 12,000 steps**, comparing a shorter or average Indian stride (around 1,500 steps per km) with a taller or brisk stride (around 1,300 steps per km).
+
+| Daily Steps | Short/Avg Stride (~1,500/km) | Taller/Brisk Stride (~1,300/km) | Rough Time | Rough Calories |
+| :--- | :--- | :--- | :--- | :--- |
+| **1,000 steps** | ~0.67 km | ~0.77 km | 9 to 11 min | 25 to 50 kcal |
+| **3,000 steps** | ~2.0 km | ~2.3 km | 27 to 32 min | 80 to 145 kcal |
+| **5,000 steps** | ~3.3 km | ~3.8 km | 45 to 55 min | 130 to 240 kcal |
+| **7,000 steps** | ~4.7 km | ~5.4 km | 62 to 74 min | 180 to 335 kcal |
+| **8,000 steps** | ~5.3 km | ~6.1 km | 70 to 85 min | 210 to 380 kcal |
+| **10,000 steps** | ~6.7 km | ~7.7 km | 85 to 105 min | 260 to 475 kcal |
+| **12,000 steps** | ~8.0 km | ~9.2 km | 105 to 125 min | 310 to 570 kcal |
+
+If that calorie column looks pretty wide, that is normal. Step count by itself never tells the whole story because your body weight and walking pace swing the numbers a lot. Moving a 55 kg frame on a relaxed evening stroll sits near the lower end of each range, while an 85 kg walker moving briskly or climbing flyovers and apartment stairs lands near the top end.
+
+And if you are trying to pick a realistic weekday goal that doesn't make you quit by week two, our [10,000 steps a day India guide](/blog/10000-steps-a-day-india-guide) walks through why 7,000 to 8,000 steps already brings strong health and fat-loss benefits without making busy weekdays feel exhausting.
+
+## Easy Mental Math (So You Can Skip the Calculator)
+
+Honestly, you do not need to keep a **1000 steps in km calculator** bookmarked on your phone once you remember one easy anchor: **every 1,000 steps covers roughly 700 metres** (about 0.67 to 0.77 km) and takes around **10 minutes** at a normal pace.
+
+For quick head math after any walk, just multiply your thousands by \`0.7\`. Clocked 6,000 steps? \`6 x 0.7\` puts you right around 4.2 km. If you want a closer estimate, divide your step count by **1,500** when you are shorter (under 5'5") or strolling slowly indoors, **1,400** for a middle guess, and **1,300** if you are taller (around 5'9" or above) or walking briskly.
+
+Doing the reverse math also clears up the biggest confusion in office and friend step challenges. Plenty of people hear "5k" and assume 5,000 steps equals 5 km. When someone asks **how many steps is 5 km**, the actual number is closer to **6,500 to 7,500 steps** (\`5 x 1,300\` to \`5 x 1,500\`). Stopping at 5,000 steps only takes you about 3.3 to 3.8 km, so you still need another 15 to 20 minutes of walking to finish a real 5 km distance.
+
+### Why Two Phones Show Different Distances for the Same Walk
+
+Ever walked side by side with a friend, hit almost the same step count, and noticed their phone showed 5.9 km while yours showed 5.3 km?
+
+This happens all the time. When GPS maps are off, your phone's health app multiplies your steps by an estimated stride length, usually guessed from the **height** you typed in during phone setup (roughly 41% to 45% of your height). If you tapped past that setup screen and left a default 170 cm profile while you are 158 cm, your phone quietly stretches your km number.
+
+Pace changes your stride too. Your legs naturally open up more on an empty 6 AM park track than when you are pacing around the living room on a team call or dodging puddles and parked scooters on an evening lane. Entering your real height inside your phone's fitness settings fixes most of that gap. And if your Android phone pauses step counting indoors or chews up battery through GPS, check our guide on [how to count steps without a smartwatch](/blog/count-steps-without-smartwatch-india).
+
+## What 5,000 vs 8,000 Steps Feels Like in Real Indian Spots
+
+Raw numbers in kilometres feel pretty abstract until you match them to real places you actually walk.
+
+If you walk on a standard **400-metre public park or school ground track**, one lap takes around 520 to 600 steps. Reaching 5,000 steps takes roughly **8.5 to 9.5 laps**, while getting to 8,000 steps takes **13 to 15 laps**.
+
+Around a typical **housing society perimeter loop** (say roughly 250 metres around your apartment driveway or garden), one round adds roughly 325 to 375 steps. That puts 5,000 steps at **13 to 15 rounds**, and 8,000 steps at **21 to 25 rounds**. On smaller 120-metre terrace loops, splitting those rounds between morning tea and post-dinner *shatapavali* feels much easier on your head than finishing them all in one go.
+
+Along Mumbai's **Marine Drive**, walking one way from Nariman Point to Girgaon Chowpatty covers roughly 3 to 3.6 km, putting you right around **4,500 to 5,250 steps**, practically a clean 5,000-step evening walk. Keep going onto the connecting **5.25 km Mumbai Coastal Road promenade**, or turn partway back along Marine Drive for 5.5 to 6 km total, and you cross **8,000 steps** comfortably. On shorter stretches like **Carter Road** in Bandra (around 1.2 to 1.25 km one way), two full out-and-backs cover roughly 5 km (~6,500 to 7,500 steps), and one small extra loop takes you past 8,000.
+
+## How StepQ Helps Turn Everyday Steps Into a Habit
+
+Knowing the km math helps on day one, though keeping the habit going past week three is still the tricky part when standard phone graphs feel repetitive and smartwatches cost thousands.
+
+That is why we are building [**StepQ**](/#waitlist), an Indian walking app currently in **pre-launch** for Android and iOS. StepQ tracks your steps quietly in the background using your phone's built-in step counter with **no smartwatch needed**, so society rounds, indoor call pacing, metro commutes, and evening errands all count toward your daily **StepQ Score**.
+
+We kept the setup simple: pick daily targets between **5,000 and 12,000+ steps**, get gentle **water intake reminders** on warm afternoons, and join friend challenges or **QRuns**, our casual Mumbai community walking meetups across Marine Drive, Carter Road, Shivaji Park, and Juhu. Staying consistent on your walks earns you real **brand coupons, vouchers, and merchandise** on the reward wall through our mascot **Piko** (*"Piko pays you to walk"*), and we stay upfront that there are zero fake UPI cash or rupee-salary promises.
+
+StepQ is built around **India's DPDP Act 2023** too, so we never sell personal data or use your walking activity for targeted ads, and \`stepq.in\` runs without ad-tracking cookies (see our [Privacy Policy](/privacy)). Waitlist signups and custom \`@username\` reservations are open right now at [stepq.in](/#waitlist).
+
+*Quick note: all step, distance, and calorie figures above are rough everyday estimates for habit motivation only, and StepQ is a casual walking app (never medical advice). Pick a realistic target for tomorrow (5,000 on busy desk days or 8,000 when you hit the park), slip your phone into your pocket, and [reserve your \`@username\` on the StepQ waitlist](/#waitlist) before Android and iOS launch.*`,
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
