@@ -15,6 +15,8 @@ describe('StepQ blog and SEO/GEO endpoints', () => {
       'morning-walk-vs-walking-after-dinner-shatapavali',
       'walking-clubs-in-mumbai-step-challenges',
       'japanese-walking-vs-6-6-6-walking-rule-india',
+      'tai-chi-walking-vs-running-weight-loss-india',
+      'walking-clubs-india-mumbai-bengaluru-delhi',
     ]) {
       const post = getBlogPost(slug);
       expect(post).toBeDefined();
